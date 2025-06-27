@@ -94,7 +94,20 @@ This is a full-stack web application that provides a gallery interface for brows
 ## Changelog
 
 - June 27, 2025. Initial setup
+- June 27, 2025. Implemented data cleaning functions to remove prefixes (TITLE:, DESCRIPTION:, WORKFLOW CODE:) from workflow data display and copy operations
+- June 27, 2025. Added WorkflowViewer component with iframe integration for interactive workflow visualization using n8n preview service
+- June 27, 2025. Removed description display from workflow cards as requested by user
+- June 27, 2025. Added 3-minute timeout for webhook requests to handle large datasets
+
+## Recent Changes
+
+✓ Clean data display - removed TITLE:, DESCRIPTION:, WORKFLOW CODE: prefixes
+✓ Interactive workflow viewer with iframe showing visual workflow representation  
+✓ Improved copy functionality - copies clean JSON without prefixes
+✓ Enhanced timeout handling for large webhook responses
+✓ Updated search to work with cleaned titles
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Data display preferences: Remove all prefixes from titles, descriptions, and workflow code when displaying or copying.

@@ -55,10 +55,7 @@ export default function WorkflowCard({ workflow, onCopy, onViewDetails, index }:
             </div>
           )}
 
-          {/* Description */}
-          <p className="text-gray-600 text-sm line-clamp-3">
-            {cleanDescription(workflow.description)}
-          </p>
+          
         </div>
 
         {/* Card Footer */}

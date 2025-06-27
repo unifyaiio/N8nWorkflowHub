@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Workflow } from "@shared/schema";
 import { parseWorkflowData, cleanTitle, cleanDescription, getWorkflowJson } from "@/lib/api";
+import WorkflowViewer from "@/components/workflow-viewer";
 
 interface WorkflowModalProps {
   workflow: Workflow;
@@ -98,16 +99,19 @@ export default function WorkflowModal({ workflow, isOpen, onClose, onCopy }: Wor
               </div>
             </div>
 
-            {/* JSON Preview */}
+            {/* Workflow Preview */}
             <div>
               <h3 className="text-lg font-semibold mb-3" style={{ color: "var(--n8n-text)" }}>
-                JSON Preview
+                Workflow Preview
               </h3>
-              <div className="bg-gray-900 rounded-lg p-4 max-h-64 overflow-auto">
-                <pre className="text-green-400 text-xs whitespace-pre-wrap break-all">
-                  <code>{getWorkflowJson(workflow)}</code>
-                </pre>
-              </div>
+              <WorkflowViewer workflowJson={(() => {
+                try {
+                  return JSON.parse(getWorkflowJson(workflow));
+                } catch (error) {
+                  console.error("Failed to parse workflow JSON:", error);
+                  return { id: "error", name: "Invalid Workflow", nodes: [] };
+                }
+              })()} />
             </div>
           </div>
         </ScrollArea>

@@ -1,0 +1,160 @@
+Com certeza! Esta é uma explicação detalhada, direcionada a um desenvolvedor, para implementar o visualizador de workflows interativo no seu frontend React/Next.js.
+
+Explicação Detalhada para o Desenvolvedor (Replit)
+Olá! Aqui está um guia detalhado para você implementar o visualizador de workflows interativo no frontend React/Next.js existente. Vamos substituir a visualização de JSON estático no modal por um <iframe> dinâmico que renderiza o workflow visualmente, replicando a funcionalidade do site n8n.
+
+O Conceito: <iframe> + postMessage
+Como discutimos, a abordagem não é simplesmente apontar o src do <iframe> para uma URL com o workflow. Em vez disso, usamos uma arquitetura mais robusta e segura:
+
+Página "Mãe" (Nosso Modal): A WorkflowModal é a página que "hospeda" o iframe.
+
+Página "Filha" (O Iframe): O <iframe> carrega uma página genérica (o "visualizador" ou "desenhista") de um serviço da n8n, cuja única finalidade é saber como desenhar um workflow. A URL será https://n8n-preview-service.internal.n8n.cloud/workflows/demo.
+
+Fonte dos Dados (API): A nossa aplicação já busca o JSON completo do workflow.
+
+Comunicação (postMessage): A página "mãe" (nosso modal) enviará o objeto JSON do workflow para a página "filha" (o iframe) usando o método window.postMessage().
+
+Renderização: O JavaScript dentro do iframe "ouve" essa mensagem e, ao recebê-la, usa uma biblioteca gráfica para desenhar o workflow na tela.
+
+Passo a Passo da Implementação
+Vamos integrar essa lógica no seu código atual.
+
+Passo 1: Criar um Novo Componente WorkflowViewer.tsx
+É uma boa prática encapsular a lógica do iframe em um componente dedicado. Crie um novo arquivo em src/components/workflow-viewer.tsx.
+
+Este componente será responsável por renderizar o <iframe> e enviar os dados do workflow para ele assim que ele estiver pronto.
+
+src/components/workflow-viewer.tsx
+
+TypeScript
+
+import React, { useEffect, useRef } from 'react';
+
+// A interface define que este componente espera receber o JSON puro do workflow.
+interface WorkflowViewerProps {
+  workflowJson: object;
+}
+
+const WorkflowViewer: React.FC<WorkflowViewerProps> = ({ workflowJson }) => {
+  // Usamos um 'ref' para ter uma referência direta ao elemento iframe no DOM.
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // O 'useEffect' executa a lógica de comunicação sempre que o JSON do workflow mudar.
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    const targetOrigin = 'https://n8n-preview-service.internal.n8n.cloud';
+
+    // A função 'sendMessage' envia os dados para o iframe.
+    const sendMessage = () => {
+      // Garantimos que o contentWindow exista antes de enviar a mensagem.
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage(workflowJson, targetOrigin);
+      }
+    };
+
+    // A mensagem só pode ser enviada DEPOIS que o iframe terminar de carregar sua própria página.
+    // Por isso, atrelamos nossa função ao evento 'onload'.
+    iframe.addEventListener('load', sendMessage);
+
+    // Se o iframe já estiver carregado (caso de re-renderizações rápidas), enviamos a mensagem.
+    if (document.readyState === 'complete') {
+      sendMessage();
+    }
+
+    // Função de limpeza: remove o event listener quando o componente for desmontado.
+    return () => {
+      iframe.removeEventListener('load', sendMessage);
+    };
+  }, [workflowJson]); // A dependência garante que o efeito rode novamente se um novo workflow for selecionado.
+
+  return (
+    <iframe
+      ref={iframeRef}
+      id="int_iframe"
+      className="embedded_workflow_iframe"
+      src="https://n8n-preview-service.internal.n8n.cloud/workflows/demo?theme=dark" // Usando o tema escuro para combinar com o modal
+      allow="clipboard-write"
+      style={{
+        width: '100%',
+        height: '500px', // Altura inicial, pode ser ajustada via CSS
+        border: '1px solid var(--n8n-border)',
+        borderRadius: '8px',
+        backgroundColor: '#1C1C1F' // Cor de fundo enquanto carrega
+      }}
+      title="Workflow Viewer"
+    ></iframe>
+  );
+};
+
+export default WorkflowViewer;
+Passo 2: Integrar o WorkflowViewer no WorkflowModal.tsx
+Agora, vamos atualizar o modal para usar nosso novo componente, substituindo a pré-visualização de JSON estático.
+
+Edite o arquivo src/components/workflow-modal.tsx:
+
+Importe o novo componente no topo do arquivo:
+
+TypeScript
+
+import WorkflowViewer from "@/components/workflow-viewer";
+Encontre e substitua a seção "JSON Preview" pela nova seção "Workflow Preview".
+
+Remova esta parte:
+
+TypeScript
+
+{/* JSON Preview */}
+<div>
+  <h3 className="text-lg font-semibold mb-3" style={{ color: "var(--n8n-text)" }}>
+    JSON Preview
+  </h3>
+  <div className="bg-gray-900 rounded-lg p-4 max-h-64 overflow-auto">
+    <pre className="text-green-400 text-xs whitespace-pre-wrap break-all">
+      <code>{getWorkflowJson(workflow)}</code>
+    </pre>
+  </div>
+</div>
+E adicione esta no lugar:
+
+TypeScript
+
+{/* Workflow Preview */}
+<div>
+  <h3 className="text-lg font-semibold mb-3" style={{ color: "var(--n8n-text)" }}>
+    Workflow Preview
+  </h3>
+  <WorkflowViewer workflowJson={JSON.parse(getWorkflowJson(workflow))} />
+</div>
+Observação importante: A função getWorkflowJson(workflow) retorna uma string JSON. O postMessage pode enviar objetos JavaScript diretamente, o que é mais eficiente. Por isso, usamos JSON.parse() para converter a string de volta para um objeto antes de passar para o WorkflowViewer.
+
+Passo 3: Ajustes Finais e Teste
+Verifique os Imports: Garanta que todos os componentes (Dialog, Button, etc.) e funções (getWorkflowJson) estão corretamente importados no WorkflowModal.tsx.
+
+Execute a Aplicação: Inicie seu ambiente de desenvolvimento (npm run dev ou similar).
+
+Teste a Interação: Clique em um WorkflowCard. O modal deve abrir e, em vez do bloco de código JSON, você verá o <iframe> carregando. Após um ou dois segundos, o workflow deve aparecer renderizado visualmente dentro dele.
+
+Resumo da Arquitetura Implementada
+O usuário clica em um WorkflowCard.
+
+O estado selectedWorkflow no componente Home é atualizado.
+
+O WorkflowModal é renderizado e recebe os dados do workflow selecionado.
+
+Dentro do WorkflowModal, o novo componente <WorkflowViewer> é montado.
+
+O WorkflowViewer recebe o workflowJson como prop.
+
+O useEffect no WorkflowViewer é ativado.
+
+Ele espera o <iframe> carregar seu src genérico.
+
+Assim que o iframe está carregado (onload), a função postMessage envia o objeto workflowJson para ele.
+
+O código JavaScript dentro do iframe recebe o objeto e desenha o workflow na tela.
+
+Com estas mudanças, a experiência do usuário será imensamente superior, permitindo uma visualização interativa e fiel ao editor do n8n.
+
+Bom desenvolvimento!
