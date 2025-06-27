@@ -33,12 +33,13 @@ export default function Home() {
     
     const term = searchTerm.toLowerCase();
     return workflows.filter(workflow =>
-      workflow.TITLE.toLowerCase().includes(term)
+      cleanTitle(workflow.TITLE).toLowerCase().includes(term)
     );
   }, [workflows, searchTerm]);
 
-  const handleCopyWorkflow = async (workflowCode: string) => {
-    const success = await import("@/lib/api").then(api => api.copyToClipboard(workflowCode));
+  const handleCopyWorkflow = async (workflow: WorkflowType) => {
+    const cleanJson = getWorkflowJson(workflow);
+    const success = await import("@/lib/api").then(api => api.copyToClipboard(cleanJson));
     
     if (success) {
       toast({
@@ -225,7 +226,7 @@ export default function Home() {
                 <WorkflowCard
                   key={`${workflow.TITLE}-${index}`}
                   workflow={workflow}
-                  onCopy={() => handleCopyWorkflow(workflow.workflow)}
+                  onCopy={() => handleCopyWorkflow(workflow)}
                   onViewDetails={() => setSelectedWorkflow(workflow)}
                   index={index}
                 />
