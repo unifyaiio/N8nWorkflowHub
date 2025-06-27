@@ -64,6 +64,7 @@ export default function Home() {
         Loading Workflows
       </h3>
       <p className="text-gray-500">Fetching your automation workflows...</p>
+      <p className="text-sm text-gray-400 mt-2">This may take up to 3 minutes due to large dataset</p>
     </div>
   );
 
