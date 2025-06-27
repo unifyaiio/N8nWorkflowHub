@@ -1,0 +1,100 @@
+# N8N Workflow Gallery
+
+## Overview
+
+This is a full-stack web application that provides a gallery interface for browsing and copying N8N automation workflows. The application fetches workflow data from an external API endpoint and presents it in an intuitive, responsive interface with search functionality and detailed workflow views.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Bundler**: Vite for fast development and optimized builds
+- **UI Library**: Shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom N8N-themed color variables
+- **State Management**: TanStack Query for server state management
+- **Routing**: Wouter for lightweight client-side routing
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ES modules
+- **Database ORM**: Drizzle ORM configured for PostgreSQL
+- **Database Provider**: Neon Database (serverless PostgreSQL)
+- **Session Management**: Connect-pg-simple for PostgreSQL session storage
+- **API Design**: RESTful endpoints with proper error handling
+
+### Build System
+- **Development**: tsx for TypeScript execution in development
+- **Production**: esbuild for server bundling, Vite for client bundling
+- **Type Checking**: Shared TypeScript configuration across client/server/shared modules
+
+## Key Components
+
+### Data Layer
+- **Schema Validation**: Zod schemas for runtime type safety
+- **Workflow Data Structure**: Handles N8N workflow JSON with metadata parsing
+- **Database Schema**: User management with Drizzle ORM (expandable for future features)
+
+### API Layer
+- **External Integration**: Fetches workflows from `https://api.yner.io/webhook/07c427f2-332d-467c-8da0-c5201187303a`
+- **Data Validation**: Server-side validation using Zod schemas
+- **Error Handling**: Comprehensive error handling with proper HTTP status codes
+
+### UI Components
+- **WorkflowCard**: Displays workflow information with N8N-themed styling
+- **WorkflowModal**: Detailed workflow view with copy functionality
+- **Search Interface**: Real-time filtering of workflows
+- **Toast Notifications**: User feedback for actions like copying
+
+### Utility Functions
+- **Clipboard Integration**: Cross-browser clipboard API with fallback
+- **Workflow Parsing**: JSON parsing and validation for N8N workflow data
+- **Query Management**: Optimized data fetching with 5-minute cache
+
+## Data Flow
+
+1. **Initial Load**: Application fetches workflow data from external API
+2. **Data Processing**: Server validates and transforms workflow data using Zod schemas
+3. **Client Rendering**: React components render workflow cards with search functionality
+4. **User Interaction**: Search filters workflows in real-time, modal shows detailed view
+5. **Copy Action**: Workflow JSON is copied to clipboard with user feedback via toast
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: Neon database connection
+- **drizzle-orm**: Type-safe database ORM
+- **@tanstack/react-query**: Server state management
+- **@radix-ui/***: Accessible UI primitives
+- **zod**: Runtime schema validation
+- **tailwindcss**: Utility-first CSS framework
+
+### Development Tools
+- **@replit/vite-plugin-runtime-error-modal**: Development error handling
+- **@replit/vite-plugin-cartographer**: Replit-specific development features
+
+## Deployment Strategy
+
+### Development Environment
+- **Hot Reload**: Vite HMR for client, tsx for server
+- **Error Handling**: Runtime error modal for development
+- **Replit Integration**: Special handling for Replit environment
+
+### Production Build
+- **Client**: Vite builds optimized React bundle to `dist/public`
+- **Server**: esbuild bundles Express server to `dist/index.js`
+- **Assets**: Static files served from build directory
+- **Environment**: Production mode with optimized performance
+
+### Database Management
+- **Migrations**: Drizzle Kit for schema migrations
+- **Connection**: Environment variable-based database URL
+- **Schema**: Shared schema definition in `shared/schema.ts`
+
+## Changelog
+
+- June 27, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
