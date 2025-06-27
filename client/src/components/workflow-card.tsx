@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Workflow } from "@shared/schema";
-import { parseWorkflowData } from "@/lib/api";
+import { parseWorkflowData, cleanTitle, cleanDescription } from "@/lib/api";
 
 interface WorkflowCardProps {
   workflow: Workflow;
@@ -33,7 +33,7 @@ export default function WorkflowCard({ workflow, onCopy, onViewDetails, index }:
           <div className="flex items-start justify-between mb-3">
             <h3 className="text-lg font-semibold line-clamp-2 flex-1 pr-3"
                 style={{ color: "var(--n8n-text)" }}>
-              {workflow.TITLE}
+              {cleanTitle(workflow.TITLE)}
             </h3>
             <div className="flex items-center space-x-2 flex-shrink-0">
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--n8n-success)" }}></div>
@@ -57,7 +57,7 @@ export default function WorkflowCard({ workflow, onCopy, onViewDetails, index }:
 
           {/* Description */}
           <p className="text-gray-600 text-sm line-clamp-3">
-            {workflow.description || 'No description available for this workflow.'}
+            {cleanDescription(workflow.description)}
           </p>
         </div>
 

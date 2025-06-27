@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Workflow as WorkflowType } from "@shared/schema";
 import WorkflowCard from "@/components/workflow-card";
 import WorkflowModal from "@/components/workflow-modal";
-import { parseWorkflowData } from "@/lib/api";
+import { parseWorkflowData, getWorkflowJson, cleanTitle } from "@/lib/api";
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");

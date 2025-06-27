@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Workflow } from "@shared/schema";
-import { parseWorkflowData } from "@/lib/api";
+import { parseWorkflowData, cleanTitle, cleanDescription, getWorkflowJson } from "@/lib/api";
 
 interface WorkflowModalProps {
   workflow: Workflow;
@@ -29,7 +29,7 @@ export default function WorkflowModal({ workflow, isOpen, onClose, onCopy }: Wor
           <div className="flex justify-between items-start">
             <div>
               <DialogTitle className="text-xl font-bold" style={{ color: "var(--n8n-text)" }}>
-                {workflow.TITLE}
+                {cleanTitle(workflow.TITLE)}
               </DialogTitle>
               <p className="text-sm text-gray-500 mt-1">
                 Click copy to get the workflow JSON code
@@ -55,7 +55,7 @@ export default function WorkflowModal({ workflow, isOpen, onClose, onCopy }: Wor
                 Description
               </h3>
               <p className="text-gray-600">
-                {workflow.description || 'No description available.'}
+                {cleanDescription(workflow.description)}
               </p>
             </div>
             
@@ -105,7 +105,7 @@ export default function WorkflowModal({ workflow, isOpen, onClose, onCopy }: Wor
               </h3>
               <div className="bg-gray-900 rounded-lg p-4 max-h-64 overflow-auto">
                 <pre className="text-green-400 text-xs whitespace-pre-wrap break-all">
-                  <code>{workflow.workflow}</code>
+                  <code>{getWorkflowJson(workflow)}</code>
                 </pre>
               </div>
             </div>
