@@ -127,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headers['Authorization'] = `Bearer ${token}`;
       }
       
-      const response = await fetch("https://api.yner.io/webhook-test/get_n8n_api", {
+      const response = await fetch("https://api.yner.io/webhook/get_n8n_api", {
         method: 'POST',
         headers
       });
