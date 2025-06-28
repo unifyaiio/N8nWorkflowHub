@@ -30,3 +30,22 @@ export const ParsedWorkflowSchema = z.object({
 });
 
 export type ParsedWorkflow = z.infer<typeof ParsedWorkflowSchema>;
+
+// Schema para login
+export const LoginSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(1, "Senha é obrigatória"),
+});
+
+export type LoginData = z.infer<typeof LoginSchema>;
+
+// Schema para resposta de login
+export const LoginResponseSchema = z.object({
+  token: z.string(),
+  user: z.object({
+    email: z.string(),
+    id: z.string().optional(),
+  }).optional(),
+});
+
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
