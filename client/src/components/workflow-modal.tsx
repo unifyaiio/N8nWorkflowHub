@@ -31,12 +31,39 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
   const handleAddToN8n = async () => {
     try {
       toast({
+        title: "Verifying API settings...",
+        description: "Checking n8n credentials",
+      });
+
+      const token = localStorage.getItem('auth_token');
+      
+      // First, verify API settings
+      const verifyResponse = await fetch('https://api.yner.io/webhook-test/get_n8n_api', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        }
+      });
+
+      if (!verifyResponse.ok) {
+        throw new Error('Failed to verify API settings. Please configure your n8n credentials first.');
+      }
+
+      const apiData = await verifyResponse.json();
+      
+      // Check if we have valid API data
+      if (!Array.isArray(apiData) || apiData.length === 0 || !apiData[0].n8n_base_url || !apiData[0].n8n_api_key) {
+        throw new Error('No valid n8n credentials found. Please add your API key first.');
+      }
+
+      toast({
         title: "Sending to n8n...",
         description: "Adding workflow to your n8n instance",
       });
 
-      const token = localStorage.getItem('auth_token');
-      const response = await fetch('https://api.yner.io/webhook/07c427f2-332d-467c-8da0-c5201187303a', {
+      // Now send the workflow
+      const response = await fetch('https://api.yner.io/webhook/create_workflow', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,16 +81,12 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           description: "Workflow successfully added to n8n",
         });
       } else {
-        toast({
-          title: "Error",
-          description: "Failed to add workflow to n8n",
-          variant: "destructive",
-        });
+        throw new Error(`Failed to add workflow: ${response.status}`);
       }
     } catch (error) {
       toast({
         title: "Error",
-        description: "Network error while adding workflow to n8n",
+        description: error instanceof Error ? error.message : "Failed to add workflow to n8n",
         variant: "destructive",
       });
     }

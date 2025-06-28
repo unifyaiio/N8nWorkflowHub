@@ -24,7 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headers['Authorization'] = `Bearer ${token}`;
       }
       
-      const response = await fetch("https://api.yner.io/webhook/07c427f2-332d-467c-8da0-c5201187303a", {
+      const response = await fetch("https://api.yner.io/webhook/create_workflow", {
         signal: controller.signal,
         headers
       });

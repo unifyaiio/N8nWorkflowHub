@@ -36,7 +36,7 @@ This is a full-stack web application that provides a gallery interface for brows
 - **Database Schema**: User management with Drizzle ORM (expandable for future features)
 
 ### API Layer
-- **External Integration**: Fetches workflows from `https://api.yner.io/webhook/07c427f2-332d-467c-8da0-c5201187303a`
+- **External Integration**: Fetches workflows from `https://api.yner.io/webhook/create_workflow`
 - **Data Validation**: Server-side validation using Zod schemas
 - **Error Handling**: Comprehensive error handling with proper HTTP status codes
 
@@ -113,6 +113,8 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Integrated API key management with tooltip help and documentation links
 ✓ Updated all API calls to include JWT Bearer token authentication
 ✓ Modified both client and server to properly handle authenticated requests
+✓ Added API credential verification before workflow creation
+✓ Enhanced "Add to n8n" flow with two-step process: verify credentials, then create workflow
 
 ## User Preferences
 
