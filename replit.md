@@ -106,6 +106,7 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Improved copy functionality - copies clean JSON without prefixes
 ✓ Enhanced timeout handling for large webhook responses
 ✓ Updated search to work with cleaned titles
+✓ Added "Add to n8n" button that sends both workflow title and JSON data to webhook endpoint
 
 ## User Preferences
 

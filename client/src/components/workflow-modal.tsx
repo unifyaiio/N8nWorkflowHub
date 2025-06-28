@@ -41,7 +41,8 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          title: parsedData.name
+          title: parsedData.name,
+          workflow: JSON.parse(parsedData.workflowJsonString)
         })
       });
 
