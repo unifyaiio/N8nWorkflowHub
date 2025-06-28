@@ -1,27 +1,32 @@
 import { z } from "zod";
 
-// N8N Workflow schema based on the provided API data structure
-export const workflowSchema = z.object({
+// Schema para os dados BRUTOS que vêm da sua API
+export const ApiWorkflowSchema = z.object({
   TITLE: z.string(),
-  description: z.string(),
-  workflow: z.string(), // JSON string containing the actual workflow data
+  description: z.string().nullable().optional(),
+  WORKFLOW_CODE: z.string(), // O JSON do workflow como uma string
 });
 
-export const workflowResponseSchema = z.array(workflowSchema);
+// Schema para a resposta completa da API (um array de workflows)
+export const ApiResponseSchema = z.array(ApiWorkflowSchema);
+export type Workflow = z.infer<typeof ApiWorkflowSchema>;
 
-export type Workflow = z.infer<typeof workflowSchema>;
-export type WorkflowResponse = z.infer<typeof workflowResponseSchema>;
-
-// Parsed workflow data schema for internal use
-export const parsedWorkflowSchema = z.object({
-  id: z.string(),
+// Schema para o JSON que está DENTRO de WORKFLOW_CODE
+export const ParsedDataSchema = z.object({
   meta: z.object({
     instanceId: z.string().optional(),
-    templateCredsSetupCompleted: z.boolean().optional(),
   }).optional(),
-  name: z.string(),
-  tags: z.array(z.string()).optional(),
   nodes: z.array(z.any()).optional(),
 });
 
-export type ParsedWorkflow = z.infer<typeof parsedWorkflowSchema>;
+// Schema para o OBJETO FINAL que seus componentes React usarão
+export const ParsedWorkflowSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  tags: z.array(z.string()),
+  nodes: z.array(z.any()),
+  workflowJsonString: z.string(), // Incluímos o JSON original para o viewer e a cópia
+});
+
+export type ParsedWorkflow = z.infer<typeof ParsedWorkflowSchema>;

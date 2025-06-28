@@ -1,61 +1,42 @@
-import React, { useEffect, useRef } from 'react';
+// ARQUIVO: src/components/workflow-viewer.tsx
 
-// A interface define que este componente espera receber o JSON puro do workflow.
-interface WorkflowViewerProps {
-  workflowJson: object;
+import React, { useRef, useEffect } from 'react';
+import { ParsedWorkflow } from '@shared/schema'; // Importe seu tipo ParsedWorkflow
+
+interface N8nWorkflowViewerProps {
+  parsedWorkflow: ParsedWorkflow | null;
 }
 
-const WorkflowViewer: React.FC<WorkflowViewerProps> = ({ workflowJson }) => {
-  // Usamos um 'ref' para ter uma referência direta ao elemento iframe no DOM.
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+// Este é o nosso componente React que vai "embrulhar" o web component <n8n-demo>
+const N8nWorkflowViewer: React.FC<N8nWorkflowViewerProps> = ({ parsedWorkflow }) => {
+  const ref = useRef<any>(null); // Usamos 'any' para o ref do web component
 
-  // O 'useEffect' executa a lógica de comunicação sempre que o JSON do workflow mudar.
+  // Este useEffect garante que o atributo 'workflow' seja atualizado
+  // sempre que um novo workflow for selecionado no modal.
   useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-
-    const targetOrigin = 'https://n8n-preview-service.internal.n8n.cloud';
-
-    // A função 'sendMessage' envia os dados para o iframe.
-    const sendMessage = () => {
-      // Garantimos que o contentWindow exista antes de enviar a mensagem.
-      if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage(workflowJson, targetOrigin);
-      }
-    };
-
-    // A mensagem só pode ser enviada DEPOIS que o iframe terminar de carregar sua própria página.
-    // Por isso, atrelamos nossa função ao evento 'onload'.
-    iframe.addEventListener('load', sendMessage);
-
-    // Se o iframe já estiver carregado (caso de re-renderizações rápidas), enviamos a mensagem.
-    if (document.readyState === 'complete') {
-      sendMessage();
+    if (ref.current && parsedWorkflow) {
+      // Web components recebem dados complexos como atributos stringificados.
+      ref.current.workflow = JSON.stringify(parsedWorkflow.innerJson);
     }
+  }, [parsedWorkflow]);
 
-    // Função de limpeza: remove o event listener quando o componente for desmontado.
-    return () => {
-      iframe.removeEventListener('load', sendMessage);
-    };
-  }, [workflowJson]); // A dependência garante que o efeito rode novamente se um novo workflow for selecionado.
+  if (!parsedWorkflow) {
+    return <div className="text-white">Loading workflow...</div>;
+  }
 
+  // Renderizamos a tag customizada <n8n-demo>
+  // Passamos os atributos como o n8n.io faz.
   return (
-    <iframe
-      ref={iframeRef}
-      id="int_iframe"
-      className="embedded_workflow_iframe"
-      src="https://n8n-preview-service.internal.n8n.cloud/workflows/demo?theme=dark" // Usando o tema escuro para combinar com o modal
-      allow="clipboard-write"
-      style={{
-        width: '100%',
-        height: '500px', // Altura inicial, pode ser ajustada via CSS
-        border: '1px solid var(--n8n-border)',
-        borderRadius: '8px',
-        backgroundColor: '#1C1C1F' // Cor de fundo enquanto carrega
-      }}
-      title="Workflow Viewer"
-    ></iframe>
+    <n8n-demo
+      ref={ref}
+      class="bg-white" // Classe para garantir o fundo branco como no site oficial
+      collapseformobile="false"
+      clicktointeract="true"
+      hidecanvaserrors="true"
+      disableinteractivity="false"
+      theme="light" // Você pode mudar para "dark" se preferir
+    ></n8n-demo>
   );
 };
 
-export default WorkflowViewer;
+export default N8nWorkflowViewer;
