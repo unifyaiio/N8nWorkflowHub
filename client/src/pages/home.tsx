@@ -13,7 +13,8 @@ import ApiKeyModal from "@/components/api-key-modal";
 import { useAuth } from "@/contexts/AuthContext";
 
 // Function to fetch paginated workflows
-const fetchWorkflows = async ({ pageParam = 1 }): Promise<PaginatedWorkflowResponse> => {
+const fetchWorkflows = async (context: { pageParam: number }): Promise<PaginatedWorkflowResponse> => {
+  const { pageParam = 1 } = context;
   const token = localStorage.getItem('authToken');
   const headers: Record<string, string> = {
     'Accept': 'application/json',
@@ -24,8 +25,13 @@ const fetchWorkflows = async ({ pageParam = 1 }): Promise<PaginatedWorkflowRespo
     headers['Authorization'] = `Bearer ${token}`;
   }
   
-  const res = await fetch(`/api/get_workflows_paginated?page=${pageParam}&limit=21`, {
-    headers
+  const res = await fetch(`/api/get_workflows_paginated`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      page: pageParam,
+      limit: 21
+    })
   });
   
   if (!res.ok) {
@@ -50,11 +56,11 @@ export default function Home() {
     isFetchingNextPage,
     status,
     refetch
-  } = useInfiniteQuery<PaginatedWorkflowResponse>({
+  } = useInfiniteQuery({
     queryKey: ['workflows-infinite'],
     queryFn: fetchWorkflows,
     initialPageParam: 1,
-    getNextPageParam: (lastPage) => {
+    getNextPageParam: (lastPage: PaginatedWorkflowResponse) => {
       if (lastPage.pagination.hasNextPage) {
         return lastPage.pagination.currentPage + 1;
       }
@@ -78,8 +84,8 @@ export default function Home() {
   }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
 
   // Flatten all pages into single array
-  const workflows = data?.pages.flatMap(page => page.workflows) ?? [];
-  const totalWorkflows = data?.pages[0]?.pagination.totalWorkflows ?? 0;
+  const workflows = data?.pages?.flatMap(page => page.workflows) ?? [];
+  const totalWorkflows = data?.pages?.[0]?.pagination?.totalWorkflows ?? 0;
 
   // Client-side filtering for search
   const filteredWorkflows = workflows.filter(wf => 

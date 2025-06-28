@@ -9,10 +9,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
 
   // New optimized endpoint for infinite scroll pagination
-  app.get("/api/get_workflows_paginated", async (req, res) => {
+  app.post("/api/get_workflows_paginated", async (req, res) => {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 21;
+      const page = parseInt(req.body.page as string) || 1;
+      const limit = parseInt(req.body.limit as string) || 21;
       
       // Check if we need to refresh cache
       const now = Date.now();
