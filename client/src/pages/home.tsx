@@ -17,6 +17,7 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowType | null>(null);
   const { toast } = useToast();
+  const { logout } = useAuth();
 
   const {
     data: workflows,
@@ -200,13 +201,22 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Stats */}
+            {/* Stats and Actions */}
             <div className="flex items-center space-x-4 text-sm text-gray-600">
               <div className="flex items-center space-x-1">
                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--n8n-purple)" }}></div>
                 <span>{workflows ? workflows.length : 0}</span>
                 <span>workflows</span>
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={logout}
+                className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 border-gray-300 hover:border-gray-400"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sair</span>
+              </Button>
             </div>
           </div>
         </div>

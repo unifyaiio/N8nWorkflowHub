@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application that provides a gallery interface for browsing and copying N8N automation workflows. The application fetches workflow data from an external API endpoint and presents it in an intuitive, responsive interface with search functionality and detailed workflow views.
+This is a full-stack web application that provides a gallery interface for browsing and copying N8N automation workflows. The application features user authentication, fetches workflow data from an external API endpoint, and presents it in an intuitive, responsive interface with search functionality, detailed workflow views, and direct integration with n8n via webhook.
 
 ## System Architecture
 
@@ -107,6 +107,8 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Enhanced timeout handling for large webhook responses
 ✓ Updated search to work with cleaned titles
 ✓ Added "Add to n8n" button that sends both workflow title and JSON data to webhook endpoint
+✓ Implemented authentication system with login page and session management
+✓ Added logout functionality with button in header
 
 ## User Preferences
 
