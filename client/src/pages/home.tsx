@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Loader2, AlertCircle, RefreshCw, Workflow, LogOut } from "lucide-react";
+import { Search, Loader2, AlertCircle, RefreshCw, Workflow, LogOut, Key } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Workflow as WorkflowType } from "@shared/schema";
 import WorkflowCard from "@/components/workflow-card";
 import WorkflowModal from "@/components/workflow-modal";
+import ApiKeyModal from "@/components/api-key-modal";
 import { parseWorkflowData, getWorkflowJson, cleanTitle } from "@/lib/api";
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowType | null>(null);
+  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const { toast } = useToast();
   const { logout } = useAuth();
 
@@ -211,6 +213,15 @@ export default function Home() {
               <Button
                 variant="outline"
                 size="sm"
+                onClick={() => setIsApiKeyModalOpen(true)}
+                className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 border-gray-300 hover:border-gray-400"
+              >
+                <Key className="h-4 w-4" />
+                <span>Add API Key</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={logout}
                 className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 border-gray-300 hover:border-gray-400"
               >
@@ -273,7 +284,7 @@ export default function Home() {
         )}
       </main>
 
-      {/* Modal */}
+      {/* Modals */}
       {selectedWorkflow && (
         <WorkflowModal
           rawWorkflow={selectedWorkflow}
@@ -282,6 +293,11 @@ export default function Home() {
           onCopy={handleCopyParsedWorkflow}
         />
       )}
+
+      <ApiKeyModal
+        isOpen={isApiKeyModalOpen}
+        onClose={() => setIsApiKeyModalOpen(false)}
+      />
     </div>
   );
 }

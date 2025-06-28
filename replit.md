@@ -109,6 +109,8 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Added "Add to n8n" button that sends both workflow title and JSON data to webhook endpoint
 ✓ Implemented authentication system with login page and session management
 ✓ Added logout functionality with button in header
+✓ Added "Add API Key" modal for n8n credentials configuration
+✓ Integrated API key management with tooltip help and documentation links
 
 ## User Preferences
 
