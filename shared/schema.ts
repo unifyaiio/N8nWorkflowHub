@@ -39,13 +39,10 @@ export const LoginSchema = z.object({
 
 export type LoginData = z.infer<typeof LoginSchema>;
 
-// Schema para resposta de login
-export const LoginResponseSchema = z.object({
+// Schema para resposta de login (baseado no exemplo real)
+export const LoginResponseSchema = z.array(z.object({
+  message: z.string(),
   token: z.string(),
-  user: z.object({
-    email: z.string(),
-    id: z.string().optional(),
-  }).optional(),
-});
+}));
 
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;

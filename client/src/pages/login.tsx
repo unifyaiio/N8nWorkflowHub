@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { LoginSchema, LoginData } from "@shared/schema";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, LogIn, Workflow } from "lucide-react";
 
 interface LoginProps {
   onLogin: (token: string) => void;
@@ -41,17 +41,20 @@ export default function Login({ onLogin }: LoginProps) {
       if (response.ok) {
         const result = await response.json();
         
-        if (result.token) {
+        // A resposta é um array com um objeto contendo message e token
+        if (Array.isArray(result) && result.length > 0 && result[0].token) {
+          const loginData = result[0];
+          
           toast({
-            title: "Login realizado com sucesso!",
+            title: loginData.message || "Login realizado com sucesso!",
             description: "Redirecionando para a página principal...",
           });
           
           // Salvar o token no localStorage
-          localStorage.setItem('auth_token', result.token);
+          localStorage.setItem('auth_token', loginData.token);
           
           // Chamar a função de login passada como prop
-          onLogin(result.token);
+          onLogin(loginData.token);
         } else {
           toast({
             title: "Erro no login",
@@ -80,94 +83,126 @@ export default function Login({ onLogin }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 p-4">
-      <Card className="w-full max-w-md bg-gray-800 border-gray-700">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl text-white text-center">Login</CardTitle>
-          <CardDescription className="text-gray-400 text-center">
+    <div className="min-h-screen flex items-center justify-center p-4" 
+         style={{ backgroundColor: "var(--n8n-bg)" }}>
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 rounded-xl mx-auto mb-4 flex items-center justify-center"
+               style={{ backgroundColor: "var(--n8n-orange)" }}>
+            <Workflow className="h-8 w-8 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold mb-2" style={{ color: "var(--n8n-text)" }}>
+            n8n Workflows
+          </h1>
+          <p className="text-gray-500">
             Entre com seus dados para acessar os workflows
-          </CardDescription>
-        </CardHeader>
+          </p>
+        </div>
+
+        <Card className="border" 
+              style={{ 
+                backgroundColor: "var(--n8n-surface)", 
+                borderColor: "var(--n8n-border)" 
+              }}>
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-xl text-center" style={{ color: "var(--n8n-text)" }}>
+              Fazer Login
+            </CardTitle>
+          </CardHeader>
         
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent className="space-y-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-white">Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="seu@email.com"
-                        className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-white">Senha</FormLabel>
-                    <FormControl>
-                      <div className="relative">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <CardContent className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: "var(--n8n-text)" }}>Email</FormLabel>
+                      <FormControl>
                         <Input
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Digite sua senha"
-                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pr-10"
+                          type="email"
+                          placeholder="seu@email.com"
+                          className="border focus:ring-1 focus:border-transparent"
+                          style={{
+                            backgroundColor: "var(--n8n-bg)",
+                            borderColor: "var(--n8n-border)",
+                            color: "var(--n8n-text)",
+                            '--tw-ring-color': "var(--n8n-orange)",
+                          } as any}
                           {...field}
                         />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                          onClick={() => setShowPassword(!showPassword)}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4 text-gray-400" />
-                          ) : (
-                            <Eye className="h-4 w-4 text-gray-400" />
-                          )}
-                        </Button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-            
-            <CardFooter>
-              <Button
-                type="submit"
-                className="w-full bg-[#FF9900] hover:bg-orange-600 text-white"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Entrando...
-                  </>
-                ) : (
-                  <>
-                    <LogIn className="h-4 w-4 mr-2" />
-                    Entrar
-                  </>
-                )}
-              </Button>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel style={{ color: "var(--n8n-text)" }}>Senha</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Digite sua senha"
+                            className="border focus:ring-1 focus:border-transparent pr-10"
+                            style={{
+                              backgroundColor: "var(--n8n-bg)",
+                              borderColor: "var(--n8n-border)",
+                              color: "var(--n8n-text)",
+                              '--tw-ring-color': "var(--n8n-orange)",
+                            } as any}
+                            {...field}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowPassword(!showPassword)}
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4 text-gray-400" />
+                            ) : (
+                              <Eye className="h-4 w-4 text-gray-400" />
+                            )}
+                          </Button>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+              
+              <CardFooter>
+                <Button
+                  type="submit"
+                  className="w-full text-white"
+                  style={{ backgroundColor: "var(--n8n-orange)" }}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Entrando...
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="h-4 w-4 mr-2" />
+                      Entrar
+                    </>
+                  )}
+                </Button>
+              </CardFooter>
+            </form>
+          </Form>
+        </Card>
+      </div>
     </div>
   );
 }
