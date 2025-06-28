@@ -11,6 +11,22 @@ export const ApiWorkflowSchema = z.object({
 export const ApiResponseSchema = z.array(ApiWorkflowSchema);
 export type Workflow = z.infer<typeof ApiWorkflowSchema>;
 
+export const PaginationSchema = z.object({
+  currentPage: z.number(),
+  totalPages: z.number(),
+  totalWorkflows: z.number(),
+  limit: z.number(),
+  hasNextPage: z.boolean(),
+  hasPrevPage: z.boolean(),
+});
+
+export const PaginatedWorkflowResponseSchema = z.object({
+  workflows: z.array(ApiWorkflowSchema),
+  pagination: PaginationSchema,
+});
+
+export type PaginatedWorkflowResponse = z.infer<typeof PaginatedWorkflowResponseSchema>;
+
 // Schema para o JSON que está DENTRO de WORKFLOW_CODE
 export const ParsedDataSchema = z.object({
   meta: z.object({

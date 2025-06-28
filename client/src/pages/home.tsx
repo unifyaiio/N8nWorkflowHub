@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Loader2, AlertCircle, RefreshCw, Workflow, LogOut, Key } from "lucide-react";
+import { Search, Loader2, AlertCircle, RefreshCw, Workflow, LogOut, Key, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Workflow as WorkflowType } from "@shared/schema";
+import { Workflow as WorkflowType, PaginatedWorkflowResponse } from "@shared/schema";
 import WorkflowCard from "@/components/workflow-card";
 import WorkflowModal from "@/components/workflow-modal";
 import ApiKeyModal from "@/components/api-key-modal";
@@ -16,30 +16,46 @@ import { parseWorkflowData, getWorkflowJson, cleanTitle } from "@/lib/api";
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowType | null>(null);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const { toast } = useToast();
   const { logout } = useAuth();
 
   const {
-    data: workflows,
+    data: workflowResponse,
     isLoading,
     error,
     refetch,
-  } = useQuery<WorkflowType[]>({
-    queryKey: ["/api/workflows"],
+  } = useQuery<PaginatedWorkflowResponse>({
+    queryKey: ["/api/workflows", currentPage, searchTerm],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: "20",
+        search: searchTerm,
+      });
+      const response = await fetch(`/api/workflows?${params}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch workflows');
+      }
+      return response.json();
+    },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const filteredWorkflows = useMemo(() => {
-    if (!workflows) return [];
-    if (!searchTerm.trim()) return workflows;
-    
-    const term = searchTerm.toLowerCase();
-    return workflows.filter(workflow =>
-      cleanTitle(workflow.TITLE).toLowerCase().includes(term)
-    );
-  }, [workflows, searchTerm]);
+  // Handle search with debouncing
+  const handleSearch = useCallback((value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1); // Reset to first page when searching
+  }, []);
+
+  const workflows = workflowResponse?.workflows || [];
+  const pagination = workflowResponse?.pagination;
 
   const handleCopyWorkflow = async (workflow: WorkflowType) => {
     const parsedWorkflow = parseWorkflowData(workflow);
@@ -207,7 +223,7 @@ export default function Home() {
             <div className="flex items-center space-x-4 text-sm text-gray-600">
               <div className="flex items-center space-x-1">
                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--n8n-purple)" }}></div>
-                <span>{workflows ? workflows.length : 0}</span>
+                <span>{pagination?.totalWorkflows || 0}</span>
                 <span>workflows</span>
               </div>
               <Button
@@ -239,30 +255,34 @@ export default function Home() {
           <LoadingSkeleton />
         ) : error ? (
           <ErrorState />
-        ) : filteredWorkflows.length === 0 ? (
-          workflows && workflows.length > 0 ? <EmptyState /> : (
-            <div className="text-center py-16">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                <Workflow className="h-8 w-8 text-gray-400" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2" style={{ color: "var(--n8n-text)" }}>
-                No Workflows Available
-              </h3>
-              <p className="text-gray-500">No workflows found in your collection.</p>
+        ) : workflows.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+              <Workflow className="h-8 w-8 text-gray-400" />
             </div>
-          )
+            <h3 className="text-lg font-semibold mb-2" style={{ color: "var(--n8n-text)" }}>
+              No Workflows Found
+            </h3>
+            <p className="text-gray-500">
+              {searchTerm ? `No workflows found for "${searchTerm}"` : "No workflows available in your collection."}
+            </p>
+          </div>
         ) : (
           <>
-            {/* Filters */}
+            {/* Pagination Info */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center space-x-2 text-sm text-gray-600">
                 <span>Showing</span>
                 <span className="font-semibold" style={{ color: "var(--n8n-text)" }}>
-                  {filteredWorkflows.length}
+                  {((pagination?.currentPage || 1) - 1) * (pagination?.limit || 20) + 1}
+                </span>
+                <span>to</span>
+                <span className="font-semibold" style={{ color: "var(--n8n-text)" }}>
+                  {Math.min((pagination?.currentPage || 1) * (pagination?.limit || 20), pagination?.totalWorkflows || 0)}
                 </span>
                 <span>of</span>
                 <span className="font-semibold" style={{ color: "var(--n8n-text)" }}>
-                  {workflows?.length || 0}
+                  {pagination?.totalWorkflows || 0}
                 </span>
                 <span>workflows</span>
               </div>
@@ -270,7 +290,7 @@ export default function Home() {
 
             {/* Workflows Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredWorkflows.map((workflow, index) => (
+              {workflows.map((workflow: WorkflowType, index: number) => (
                 <WorkflowCard
                   key={`${workflow.TITLE}-${index}`}
                   workflow={workflow}
