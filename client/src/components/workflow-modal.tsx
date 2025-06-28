@@ -39,9 +39,8 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       
       // First, verify API settings
       const verifyResponse = await fetch('/api/verify-n8n', {
-        method: 'POST',
+        method: 'GET',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         }
       });

@@ -111,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // API endpoint to verify n8n credentials
-  app.post("/api/verify-n8n", async (req, res) => {
+  app.get("/api/verify-n8n", async (req, res) => {
     try {
       // Get the Bearer token from the Authorization header
       const authHeader = req.headers.authorization;
@@ -119,7 +119,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const headers: Record<string, string> = {
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
       };
       
       // Add Authorization header if token is provided
@@ -128,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const response = await fetch("https://api.yner.io/webhook/get_n8n_api", {
-        method: 'POST',
+        method: 'GET',
         headers
       });
       

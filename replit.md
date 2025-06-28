@@ -119,6 +119,7 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Fixed CORS issues by creating server-side proxy endpoints for external API calls
 ✓ Added /api/verify-n8n, /api/create-workflow, and /api/set-n8n-api endpoints
 ✓ Fixed verification endpoint to use correct webhook: get_n8n_api (not webhook-test)
+✓ Corrected HTTP method from POST to GET for credential verification endpoint
 
 ## User Preferences
 
