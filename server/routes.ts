@@ -8,7 +8,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
   let lastFetchTime = 0;
   const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
 
-  // API endpoint to fetch workflows from external source with pagination
+  // New optimized endpoint for infinite scroll pagination
+  app.get("/api/get_workflows_paginated", async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 21;
+      
+      // Check if we need to refresh cache
+      const now = Date.now();
+      const shouldRefreshCache = !workflowCache.length || (now - lastFetchTime > CACHE_DURATION);
+      
+      if (shouldRefreshCache) {
+        console.log('Fetching fresh workflow data from external API...');
+        
+        // Get the Bearer token from the Authorization header
+        const authHeader = req.headers.authorization;
+        const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+        
+        // Set 3 minute timeout for the webhook request
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3 * 60 * 1000); // 3 minutes
+        
+        const headers: Record<string, string> = {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        };
+        
+        // Add Authorization header if token is provided
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        
+        const response = await fetch("https://api.yner.io/webhook/get_workflows", {
+          signal: controller.signal,
+          headers
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const rawData = await response.json();
+        const validationResult = ApiResponseSchema.safeParse(rawData);
+        
+        if (!validationResult.success) {
+          throw new Error(`Invalid data format: ${validationResult.error.message}`);
+        }
+        
+        workflowCache = validationResult.data;
+        lastFetchTime = now;
+        console.log(`Cached ${workflowCache.length} workflows`);
+      } else {
+        console.log('Using cached workflow data');
+      }
+      
+      // Calculate pagination
+      const startIndex = (page - 1) * limit;
+      const endIndex = startIndex + limit;
+      const workflows = workflowCache.slice(startIndex, endIndex);
+      
+      const totalWorkflows = workflowCache.length;
+      const totalPages = Math.ceil(totalWorkflows / limit);
+      const hasNextPage = page < totalPages;
+      const hasPrevPage = page > 1;
+      
+      const response = {
+        workflows,
+        pagination: {
+          currentPage: page,
+          totalPages,
+          totalWorkflows,
+          limit,
+          hasNextPage,
+          hasPrevPage
+        }
+      };
+      
+      res.json(response);
+    } catch (error) {
+      console.error('Error fetching workflows:', error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : 'Unknown error occurred',
+        workflows: [],
+        pagination: {
+          currentPage: 1,
+          totalPages: 0,
+          totalWorkflows: 0,
+          limit: 21,
+          hasNextPage: false,
+          hasPrevPage: false
+        }
+      });
+    }
+  });
+
+  // Keep the old endpoint for backward compatibility
   app.get("/api/workflows", async (req, res) => {
     try {
       const page = parseInt(req.query.page as string) || 1;

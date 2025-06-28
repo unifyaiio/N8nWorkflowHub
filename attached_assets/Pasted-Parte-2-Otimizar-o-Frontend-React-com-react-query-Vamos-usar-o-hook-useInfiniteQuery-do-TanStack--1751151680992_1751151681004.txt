@@ -1,0 +1,138 @@
+Parte 2: Otimizar o Frontend (React com react-query)
+Vamos usar o hook useInfiniteQuery do TanStack Query. Ele é feito exatamente para isso.
+
+Arquivo Home.tsx (ou App.tsx) completamente otimizado:
+
+TypeScript
+
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { Search, Loader2, AlertCircle, RefreshCw, Workflow as WorkflowIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Workflow as WorkflowType, PaginatedWorkflowResponse } from "@shared/schema";
+import WorkflowCard from "@/components/workflow-card";
+import WorkflowModal from "@/components/workflow-modal";
+
+// Função para buscar os dados da sua nova API paginada
+const fetchWorkflows = async ({ pageParam = 1 }): Promise<PaginatedWorkflowResponse> => {
+  const res = await fetch(`/api/get_workflows_paginated?page=${pageParam}&limit=21`);
+  if (!res.ok) {
+    throw new Error('Network response was not ok');
+  }
+  return res.json();
+};
+
+export default function Home() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowType | null>(null);
+  
+  const {
+    data,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    status,
+    refetch
+  } = useInfiniteQuery<PaginatedWorkflowResponse>({
+    queryKey: ['workflows'],
+    queryFn: fetchWorkflows,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.pagination.hasNextPage) {
+        return lastPage.pagination.currentPage + 1;
+      }
+      return undefined;
+    },
+  });
+
+  // Usamos um 'observer' para detectar quando o último card está visível na tela
+  const observer = useRef<IntersectionObserver>();
+  const lastWorkflowElementRef = useCallback(node => {
+    if (isFetchingNextPage) return;
+    if (observer.current) observer.current.disconnect();
+    
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasNextPage) {
+        fetchNextPage();
+      }
+    });
+    
+    if (node) observer.current.observe(node);
+  }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
+
+  const workflows = data?.pages.flatMap(page => page.workflows) ?? [];
+
+  // Filtro agora é aplicado no lado do cliente sobre os dados já carregados
+  const filteredWorkflows = workflows.filter(wf => 
+    wf.TITLE.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleCopyWorkflow = (parsedWorkflow) => { /* ... sua lógica de cópia ... */ };
+
+  return (
+    <div style={{ backgroundColor: "#1C1C1F", minHeight: "100vh" }}>
+      {/* ... seu Header ... */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {status === 'pending' ? (
+          <p>Carregando...</p>
+        ) : status === 'error' ? (
+          <ErrorState refetch={refetch} error={error} />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredWorkflows.map((workflow, index) => {
+                // Se for o último elemento, aplicamos a ref do observer
+                if (filteredWorkflows.length === index + 1) {
+                  return (
+                    <div ref={lastWorkflowElementRef} key={workflow.TITLE + index}>
+                      <WorkflowCard
+                        workflow={workflow}
+                        onViewDetails={() => setSelectedWorkflow(workflow)}
+                        onCopy={() => handleCopyWorkflow(parseWorkflowData(workflow))}
+                        index={index}
+                      />
+                    </div>
+                  );
+                }
+                return (
+                  <WorkflowCard
+                    key={workflow.TITLE + index}
+                    workflow={workflow}
+                    onViewDetails={() => setSelectedWorkflow(workflow)}
+                    onCopy={() => handleCopyWorkflow(parseWorkflowData(workflow))}
+                    index={index}
+                  />
+                );
+              })}
+            </div>
+            {isFetchingNextPage && <p className="text-center py-4">Carregando mais workflows...</p>}
+            {!hasNextPage && workflows.length > 0 && <p className="text-center py-4 text-gray-500">Você chegou ao fim.</p>}
+          </>
+        )}
+      </main>
+
+      {selectedWorkflow && (
+        <WorkflowModal
+          rawWorkflow={selectedWorkflow}
+          isOpen={!!selectedWorkflow}
+          onClose={() => setSelectedWorkflow(null)}
+          onCopy={(parsed) => handleCopyWorkflow(parsed)}
+        />
+      )}
+    </div>
+  );
+}
+
+const ErrorState = ({ refetch, error }) => (
+  <div className="text-center py-16">
+    <AlertCircle className="mx-auto h-12 w-12 text-red-500" />
+    <h3 className="mt-2 text-lg font-medium text-white">Falha ao carregar workflows</h3>
+    <p className="mt-1 text-sm text-gray-400">{error.message}</p>
+    <div className="mt-6">
+      <Button onClick={() => refetch()}><RefreshCw className="mr-2 h-4 w-4" /> Tentar Novamente</Button>
+    </div>
+  </div>
+);
