@@ -115,6 +115,7 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Modified both client and server to properly handle authenticated requests
 ✓ Added API credential verification before workflow creation
 ✓ Enhanced "Add to n8n" flow with two-step process: verify credentials, then create workflow
+✓ Updated workflow retrieval endpoint to use new webhook: get_workflows
 
 ## User Preferences
 
