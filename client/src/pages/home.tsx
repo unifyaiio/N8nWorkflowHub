@@ -209,7 +209,7 @@ export default function Home() {
                   type="text"
                   placeholder="Search workflows by title..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleSearch(e.target.value)}
                   className="pl-10 border-gray-200 focus:ring-1 focus:border-transparent"
                   style={{
                     borderColor: "var(--n8n-border)",
@@ -300,6 +300,57 @@ export default function Home() {
                 />
               ))}
             </div>
+
+            {/* Pagination Controls */}
+            {pagination && pagination.totalPages > 1 && (
+              <div className="mt-8 flex items-center justify-between">
+                <div className="text-sm text-gray-500">
+                  Page {pagination.currentPage} of {pagination.totalPages}
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(pagination.currentPage - 1)}
+                    disabled={!pagination.hasPrevPage || isLoading}
+                    className="flex items-center space-x-1"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    <span>Previous</span>
+                  </Button>
+                  
+                  <div className="flex items-center space-x-1">
+                    {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                      const page = i + 1;
+                      const isCurrentPage = page === pagination.currentPage;
+                      return (
+                        <Button
+                          key={page}
+                          variant={isCurrentPage ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setCurrentPage(page)}
+                          disabled={isLoading}
+                          className={isCurrentPage ? "bg-orange-500 hover:bg-orange-600" : ""}
+                        >
+                          {page}
+                        </Button>
+                      );
+                    })}
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(pagination.currentPage + 1)}
+                    disabled={!pagination.hasNextPage || isLoading}
+                    className="flex items-center space-x-1"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </main>
