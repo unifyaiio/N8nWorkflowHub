@@ -6,7 +6,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // In-memory cache for workflows
   let workflowCache: any[] = [];
   let lastFetchTime = 0;
-  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+  const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
 
   // API endpoint to fetch workflows from external source with pagination
   app.get("/api/workflows", async (req, res) => {
