@@ -268,7 +268,7 @@ export default function Home() {
           rawWorkflow={selectedWorkflow}
           isOpen={!!selectedWorkflow}
           onClose={() => setSelectedWorkflow(null)}
-          onCopy={() => handleCopyWorkflow(selectedWorkflow)}
+          onCopy={handleCopyParsedWorkflow}
         />
       )}
     </div>
