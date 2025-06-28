@@ -111,6 +111,8 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Added logout functionality with button in header
 ✓ Added "Add API Key" modal for n8n credentials configuration
 ✓ Integrated API key management with tooltip help and documentation links
+✓ Updated all API calls to include JWT Bearer token authentication
+✓ Modified both client and server to properly handle authenticated requests
 
 ## User Preferences
 

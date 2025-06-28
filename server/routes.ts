@@ -6,16 +6,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint to fetch workflows from external source
   app.get("/api/workflows", async (req, res) => {
     try {
+      // Get the Bearer token from the Authorization header
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+      
       // Set 3 minute timeout for the webhook request
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3 * 60 * 1000); // 3 minutes
       
+      const headers: Record<string, string> = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      };
+      
+      // Add Authorization header if token is provided
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
       const response = await fetch("https://api.yner.io/webhook/07c427f2-332d-467c-8da0-c5201187303a", {
         signal: controller.signal,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        }
+        headers
       });
       
       clearTimeout(timeoutId);

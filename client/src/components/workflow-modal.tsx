@@ -35,10 +35,12 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
         description: "Adding workflow to your n8n instance",
       });
 
+      const token = localStorage.getItem('auth_token');
       const response = await fetch('https://api.yner.io/webhook/07c427f2-332d-467c-8da0-c5201187303a', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           title: parsedData.name,
