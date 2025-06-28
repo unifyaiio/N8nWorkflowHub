@@ -38,8 +38,34 @@ export default function Home() {
   }, [workflows, searchTerm]);
 
   const handleCopyWorkflow = async (workflow: WorkflowType) => {
-    const cleanJson = getWorkflowJson(workflow);
+    const parsedWorkflow = parseWorkflowData(workflow);
+    if (!parsedWorkflow) {
+      toast({
+        title: "Error",
+        description: "Failed to parse workflow data",
+        variant: "destructive",
+      });
+      return;
+    }
+    const cleanJson = getWorkflowJson(parsedWorkflow);
     const success = await import("@/lib/api").then(api => api.copyToClipboard(cleanJson));
+    
+    if (success) {
+      toast({
+        title: "Success!",
+        description: "Workflow code copied to clipboard",
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: "Failed to copy workflow code",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCopyParsedWorkflow = async (parsedWorkflow: any) => {
+    const success = await import("@/lib/api").then(api => api.copyToClipboard(parsedWorkflow.workflowJsonString));
     
     if (success) {
       toast({
@@ -239,7 +265,7 @@ export default function Home() {
       {/* Modal */}
       {selectedWorkflow && (
         <WorkflowModal
-          workflow={selectedWorkflow}
+          rawWorkflow={selectedWorkflow}
           isOpen={!!selectedWorkflow}
           onClose={() => setSelectedWorkflow(null)}
           onCopy={() => handleCopyWorkflow(selectedWorkflow)}
