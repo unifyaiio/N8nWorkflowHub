@@ -110,6 +110,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // API endpoint to verify n8n credentials
+  app.post("/api/verify-n8n", async (req, res) => {
+    try {
+      // Get the Bearer token from the Authorization header
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+      
+      const headers: Record<string, string> = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      };
+      
+      // Add Authorization header if token is provided
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("https://api.yner.io/webhook-test/get_n8n_api", {
+        method: 'POST',
+        headers
+      });
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          message: `Failed to verify API settings: ${response.status} ${response.statusText}` 
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Error verifying n8n API:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to verify n8n API" 
+      });
+    }
+  });
+
+  // API endpoint to create workflow in n8n
+  app.post("/api/create-workflow", async (req, res) => {
+    try {
+      // Get the Bearer token from the Authorization header
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+      
+      const headers: Record<string, string> = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      };
+      
+      // Add Authorization header if token is provided
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("https://api.yner.io/webhook/create_workflow", {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(req.body)
+      });
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          message: `Failed to create workflow: ${response.status} ${response.statusText}` 
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Error creating workflow:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to create workflow" 
+      });
+    }
+  });
+
+  // API endpoint to set n8n API credentials
+  app.post("/api/set-n8n-api", async (req, res) => {
+    try {
+      // Get the Bearer token from the Authorization header
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+      
+      const headers: Record<string, string> = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      };
+      
+      // Add Authorization header if token is provided
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("https://api.yner.io/webhook/set_n8n_api", {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(req.body)
+      });
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ 
+          message: `Failed to set API credentials: ${response.status} ${response.statusText}` 
+        });
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error("Error setting n8n API credentials:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to set API credentials" 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

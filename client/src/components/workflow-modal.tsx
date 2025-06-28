@@ -38,7 +38,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       const token = localStorage.getItem('auth_token');
       
       // First, verify API settings
-      const verifyResponse = await fetch('https://api.yner.io/webhook-test/get_n8n_api', {
+      const verifyResponse = await fetch('/api/verify-n8n', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -63,7 +63,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       });
 
       // Now send the workflow
-      const response = await fetch('https://api.yner.io/webhook/create_workflow', {
+      const response = await fetch('/api/create-workflow', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

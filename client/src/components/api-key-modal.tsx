@@ -38,7 +38,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
     
     try {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch('https://api.yner.io/webhook/set_n8n_api', {
+      const response = await fetch('/api/set-n8n-api', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
