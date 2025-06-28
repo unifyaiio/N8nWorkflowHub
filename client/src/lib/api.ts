@@ -23,8 +23,10 @@ export const parseWorkflowData = (rawWorkflow: any): ParsedWorkflow | null => {
   }
 
   try {
-    const workflowJsonString = initialParse.data.WORKFLOW_CODE;
-    const innerJson = JSON.parse(workflowJsonString);
+    // Clean the workflow string by removing the "WORKFLOW CODE:" prefix
+    const rawWorkflowString = initialParse.data.workflow;
+    const cleanedWorkflowString = rawWorkflowString.replace(/^WORKFLOW CODE:\s*/, '').trim();
+    const innerJson = JSON.parse(cleanedWorkflowString);
 
     // Now, validate the *inner* JSON data against the parsed schema.
     const parsedResult = ParsedDataSchema.safeParse(innerJson);
@@ -53,8 +55,8 @@ export const parseWorkflowData = (rawWorkflow: any): ParsedWorkflow | null => {
       description: cleanDescription(initialParse.data.description),
       tags,
       nodes: parsedData.nodes || [],
-      // Keep the original string for the copy function
-      workflowJsonString: workflowJsonString 
+      // Keep the cleaned JSON string for the copy function
+      workflowJsonString: cleanedWorkflowString 
     };
   } catch (error) {
     console.error("Error parsing WORKFLOW_CODE JSON string:", error);

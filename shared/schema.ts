@@ -4,7 +4,7 @@ import { z } from "zod";
 export const ApiWorkflowSchema = z.object({
   TITLE: z.string(),
   description: z.string().nullable().optional(),
-  WORKFLOW_CODE: z.string(), // O JSON do workflow como uma string
+  workflow: z.string(), // O JSON do workflow como uma string
 });
 
 // Schema para a resposta completa da API (um array de workflows)

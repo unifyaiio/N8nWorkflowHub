@@ -33,7 +33,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           {
             "TITLE": "TITLE: Generate & Auto-post AI Videos to Social Media with Veo3 and Blotato\n\n",
             "description": "DESCRIPTION:\n{\n  \"task\": \"Automate video creation and social media posting\",\n  \"why\": \"Streamline content creation workflow\",\n  \"main_use_cases\": \"Social media automation, content marketing\"\n}\n\n",
-            "WORKFLOW_CODE": JSON.stringify({
+            "workflow": "WORKFLOW CODE:\n" + JSON.stringify({
               "id": "eFkkWqS5KdrxZ43P",
               "meta": {
                 "instanceId": "a2b23892dd6989fda7c1209b381f5850373a7d2b85609624d7c2b7a092671d44",
@@ -53,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           {
             "TITLE": "TITLE: Email Marketing Automation with AI Content Generation\n\n",
             "description": "DESCRIPTION:\n{\n  \"task\": \"Generate personalized email content using AI\",\n  \"why\": \"Improve email engagement rates\",\n  \"main_use_cases\": \"Email marketing, customer engagement\"\n}\n\n",
-            "WORKFLOW_CODE": JSON.stringify({
+            "workflow": "WORKFLOW CODE:\n" + JSON.stringify({
               "id": "xYz123ABC789",
               "meta": {
                 "instanceId": "b3c45678ef9012345678901234567890abcdef123456789012345678901234567",
