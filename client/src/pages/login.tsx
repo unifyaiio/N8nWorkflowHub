@@ -113,6 +113,8 @@ export default function Login({ onLogin }: LoginProps) {
     setIsLoading(true);
     
     try {
+      console.log('Sending registration request:', { email: data.email });
+      
       const response = await fetch('https://api.yner.io/webhook/n8n_register', {
         method: 'POST',
         headers: {
@@ -124,8 +126,11 @@ export default function Login({ onLogin }: LoginProps) {
         }),
       });
 
+      console.log('Registration response status:', response.status);
+      
       if (response.ok) {
         const result = await response.json();
+        console.log('Registration response data:', result);
         
         // A resposta é um array com um objeto contendo message e token
         if (Array.isArray(result) && result.length > 0 && result[0].token) {
@@ -142,6 +147,7 @@ export default function Login({ onLogin }: LoginProps) {
           // Chamar a função de login passada como prop
           onLogin(registerData.token);
         } else {
+          console.log('Invalid response structure:', result);
           toast({
             title: "Registration error",
             description: "Could not create account",
@@ -149,7 +155,16 @@ export default function Login({ onLogin }: LoginProps) {
           });
         }
       } else {
-        const errorData = await response.json().catch(() => ({}));
+        const errorText = await response.text();
+        console.log('Registration error response:', errorText);
+        
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch {
+          errorData = {};
+        }
+        
         toast({
           title: "Registration error", 
           description: errorData.message || "Could not create account",
@@ -157,7 +172,7 @@ export default function Login({ onLogin }: LoginProps) {
         });
       }
     } catch (error) {
-      console.error('Erro no registro:', error);
+      console.error('Registration error:', error);
       toast({
         title: "Connection error",
         description: "Could not connect to server",
