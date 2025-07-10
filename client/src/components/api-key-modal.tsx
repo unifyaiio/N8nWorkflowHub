@@ -23,6 +23,7 @@ interface ApiKeyModalProps {
 
 export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [existingCredentials, setExistingCredentials] = useState<{apiKey: string, baseUrl: string} | null>(null);
   const { toast } = useToast();
@@ -37,6 +38,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
 
   // Function to fetch existing credentials
   const fetchExistingCredentials = async () => {
+    setIsInitialLoading(true);
     try {
       const token = localStorage.getItem('auth_token');
       const response = await fetch('/api/verify-n8n', {
@@ -70,6 +72,8 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
       console.error('Error fetching existing credentials:', error);
       setExistingCredentials(null);
       setIsEditing(true);
+    } finally {
+      setIsInitialLoading(false);
     }
   };
 
@@ -77,6 +81,11 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
   useEffect(() => {
     if (isOpen) {
       fetchExistingCredentials();
+    } else {
+      // Reset states when modal closes
+      setIsInitialLoading(true);
+      setIsEditing(false);
+      setExistingCredentials(null);
     }
   }, [isOpen]);
 
@@ -183,7 +192,14 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
           </DialogDescription>
         </DialogHeader>
 
-        {existingCredentials && !isEditing ? (
+        {isInitialLoading ? (
+          // Loading State - Show spinner while fetching credentials
+          <div className="flex flex-col items-center justify-center py-8 space-y-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2" 
+                 style={{ borderColor: "var(--n8n-orange)" }}></div>
+            <p className="text-sm text-gray-500">Carregando credenciais...</p>
+          </div>
+        ) : existingCredentials && !isEditing ? (
           // View Mode - Display existing credentials
           (<div className="space-y-4">
             <div>
@@ -270,7 +286,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                       />
                     </FormControl>
                     <FormDescription className="text-gray-500 text-sm">
-                      A URL da API da sua instância do n8n
+                      The API URL of your n8n instance
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -292,7 +308,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
 
               <DialogFooter className="pt-4">
                 <Button type="button" variant="outline" onClick={handleCancel}>
-                  Cancelar
+                  Cancel
                 </Button>
                 <Button
                   type="submit"
@@ -303,12 +319,12 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                   {isLoading ? (
                     <>
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Salvando...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Key className="h-4 w-4 mr-2" />
-                      Salvar API Key
+                      Save API Key
                     </>
                   )}
                 </Button>
