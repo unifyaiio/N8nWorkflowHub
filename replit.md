@@ -145,6 +145,10 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Added webhook integration to https://api.yner.io/webhook/ipdate_limit for deploy tracking
 ✓ Implemented button disabling when free users reach 10 deploy limit
 ✓ Added visual feedback with disabled button states and limit messages
+✓ Updated system to support monthly/yearly plans with unlimited access
+✓ Removed webhook tracking for paid plans (monthly/yearly) - only free plans trigger webhook
+✓ Added green "monthly • unlimited" and "yearly • unlimited" badges for paid users
+✓ Ensured all restrictions and limitations only apply to free plan users
 
 ## User Preferences
 

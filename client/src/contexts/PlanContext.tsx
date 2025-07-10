@@ -60,8 +60,12 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
             setUsageCount(currentUsage);
             // Override the limit to be the max allowed (10)
             planData.limit = '10';
+          } else if (planData.plan === 'monthly' || planData.plan === 'yearly') {
+            // Monthly and yearly plans have unlimited access
+            setUsageCount(0); // Usage doesn't matter for unlimited plans
+            planData.limit = 'unlimited';
           } else {
-            // For paid plans, load usage from localStorage
+            // For other plans, load usage from localStorage
             const savedUsage = localStorage.getItem('workflow_usage_count');
             setUsageCount(savedUsage ? parseInt(savedUsage) : 0);
           }
@@ -92,10 +96,16 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
 
   const canViewWorkflow = () => {
     if (!plan) return false;
-    if (plan.plan !== 'free') return true;
+    // Monthly and yearly plans have unlimited access
+    if (plan.plan === 'monthly' || plan.plan === 'yearly') return true;
     
-    const limit = parseInt(plan.limit);
-    return usageCount < limit;
+    // Free plans have limit of 10
+    if (plan.plan === 'free') {
+      const limit = parseInt(plan.limit);
+      return usageCount < limit;
+    }
+    
+    return false;
   };
 
   const refreshPlan = async () => {

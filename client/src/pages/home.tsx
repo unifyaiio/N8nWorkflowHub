@@ -230,13 +230,20 @@ export default function Home() {
               </div>
               
               {/* Plan Usage Counter */}
-              {plan && plan.plan === 'free' && (
+              {plan && (
                 <div className="flex items-center space-x-2">
                   <Badge 
                     variant="outline" 
-                    className="text-xs px-2 py-1 bg-orange-50 text-orange-600 border-orange-200"
+                    className={`text-xs px-2 py-1 ${
+                      plan.plan === 'free' 
+                        ? 'bg-orange-50 text-orange-600 border-orange-200'
+                        : 'bg-green-50 text-green-600 border-green-200'
+                    }`}
                   >
-                    {usageCount}/{plan.limit} deploys
+                    {plan.plan === 'free' 
+                      ? `${usageCount}/${plan.limit} deploys`
+                      : `${plan.plan} • unlimited`
+                    }
                   </Badge>
                 </div>
               )}
