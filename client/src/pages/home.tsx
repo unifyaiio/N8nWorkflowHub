@@ -199,13 +199,6 @@ export default function Home() {
                 <h1 className="text-xl font-bold" style={{ color: "var(--n8n-text)" }}>
                   n8n Workflows
                 </h1>
-                {plan && plan.plan === 'free' && (
-                  <div className="mt-1">
-                    <Badge variant="outline" className="text-xs">
-                      Free Plan: {usageCount}/{plan.limit} workflows viewed
-                    </Badge>
-                  </div>
-                )}
                 <p className="text-sm text-gray-500">Manage your automation workflows</p>
               </div>
             </div>
@@ -235,6 +228,19 @@ export default function Home() {
                 <span>{pagination?.totalWorkflows || 0}</span>
                 <span>workflows</span>
               </div>
+              
+              {/* Plan Usage Counter */}
+              {plan && plan.plan === 'free' && (
+                <div className="flex items-center space-x-2">
+                  <Badge 
+                    variant="outline" 
+                    className="text-xs px-2 py-1 bg-orange-50 text-orange-600 border-orange-200"
+                  >
+                    {usageCount}/{plan.limit} views
+                  </Badge>
+                </div>
+              )}
+              
               <Button
                 variant="outline"
                 size="sm"

@@ -135,6 +135,10 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Added email URL parameter detection to pre-fill login/register forms
 ✓ Translated all login/register interface text from Portuguese to English
 ✓ Added form validation and proper error handling for both login and register flows
+✓ Implemented comprehensive plan management system with usage tracking for free users
+✓ Added workflow viewing restrictions with 10 workflow limit for free plan users
+✓ Created usage barrier system that prevents workflow interaction when free limit is reached
+✓ Moved usage counter from poor header location to elegant badge in top-right corner
 
 ## User Preferences
 
