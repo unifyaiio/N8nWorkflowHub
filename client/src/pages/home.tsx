@@ -236,7 +236,7 @@ export default function Home() {
                     variant="outline" 
                     className="text-xs px-2 py-1 bg-orange-50 text-orange-600 border-orange-200"
                   >
-                    {usageCount}/{plan.limit} views
+                    {usageCount}/{plan.limit} deploys
                   </Badge>
                 </div>
               )}

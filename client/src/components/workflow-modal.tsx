@@ -128,7 +128,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
                   <Lock className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-gray-100 mb-2">Limit Reached</h3>
                   <p className="text-gray-300 mb-4">
-                    You have reached your free plan limit of {plan?.limit} workflow views.
+                    You have reached your free plan limit of {plan?.limit} workflow deploys.
                   </p>
                   <p className="text-gray-400 text-sm">
                     Current usage: {usageCount}/{plan?.limit}

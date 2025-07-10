@@ -139,6 +139,8 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Added workflow viewing restrictions with 10 workflow limit for free plan users
 ✓ Created usage barrier system that prevents workflow interaction when free limit is reached
 ✓ Moved usage counter from poor header location to elegant badge in top-right corner
+✓ Changed terminology from "views" to "deploys" to match actual functionality
+✓ Ensured counter displays exact limit value from API response
 
 ## User Preferences
 
