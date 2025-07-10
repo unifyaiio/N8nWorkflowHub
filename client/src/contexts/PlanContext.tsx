@@ -51,14 +51,20 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
         
         if (Array.isArray(result) && result.length > 0) {
           const planData = result[0];
-          // Set default limit to 10 for free plans if API returns 0
-          if (planData.plan === 'free' && planData.limit === '0') {
-            planData.limit = '10';
-          }
           setPlan(planData);
-          // Load usage count from localStorage
-          const savedUsage = localStorage.getItem('workflow_usage_count');
-          setUsageCount(savedUsage ? parseInt(savedUsage) : 0);
+          
+          // For free plans, the "limit" from API is actually the current usage count
+          // and the max limit is always 10
+          if (planData.plan === 'free') {
+            const currentUsage = parseInt(planData.limit) || 0;
+            setUsageCount(currentUsage);
+            // Override the limit to be the max allowed (10)
+            planData.limit = '10';
+          } else {
+            // For paid plans, load usage from localStorage
+            const savedUsage = localStorage.getItem('workflow_usage_count');
+            setUsageCount(savedUsage ? parseInt(savedUsage) : 0);
+          }
         }
       } else {
         console.error('Failed to fetch plan:', response.status);
@@ -72,6 +78,12 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
 
   const incrementUsage = () => {
     if (plan?.plan === 'free') {
+      const newCount = usageCount + 1;
+      setUsageCount(newCount);
+      // For free plans, we don't store in localStorage since it comes from API
+      // The API will track the actual usage
+    } else {
+      // For paid plans, track locally
       const newCount = usageCount + 1;
       setUsageCount(newCount);
       localStorage.setItem('workflow_usage_count', newCount.toString());
