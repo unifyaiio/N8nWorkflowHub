@@ -127,6 +127,10 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Implemented pagination with 20 workflows per page for better performance
 ✓ Added search functionality integrated with pagination system
 ✓ Enhanced UI with pagination controls and improved data display
+✓ Updated data schema to support new webhook structure with description and link fields
+✓ Added description display below workflow iframe in modal view
+✓ Improved workflow modal layout with scrollable description section
+✓ Updated parsing logic to handle new API response format directly
 
 ## User Preferences
 

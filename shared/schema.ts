@@ -5,6 +5,7 @@ export const ApiWorkflowSchema = z.object({
   TITLE: z.string(),
   description: z.string().nullable().optional(),
   workflow: z.string(), // O JSON do workflow como uma string
+  link: z.string().optional(), // URL do workflow no n8n.io
 });
 
 // Schema para a resposta completa da API (um array de workflows)

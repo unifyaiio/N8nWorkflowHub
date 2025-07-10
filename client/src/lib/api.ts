@@ -52,7 +52,7 @@ export const parseWorkflowData = (rawWorkflow: any): ParsedWorkflow | null => {
     return {
       id: parsedData.meta?.instanceId || 'N/A',
       name: cleanTitle(initialParse.data.TITLE),
-      description: cleanDescription(initialParse.data.description),
+      description: initialParse.data.description || 'No description available for this workflow.',
       tags,
       nodes: parsedData.nodes || [],
       // Keep the cleaned JSON string for the copy function

@@ -100,8 +100,20 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           <DialogTitle className="text-xl font-bold text-gray-100">{parsedData.name}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex-grow overflow-hidden p-6">
-          <N8nWorkflowViewer parsedWorkflow={parsedData} />
+        <div className="flex-grow overflow-hidden p-6 flex flex-col">
+          <div className="flex-grow mb-4">
+            <N8nWorkflowViewer parsedWorkflow={parsedData} />
+          </div>
+          
+          {/* Description Section */}
+          <div className="border-t border-gray-700 pt-4">
+            <h3 className="text-lg font-semibold text-gray-100 mb-2">Description</h3>
+            <ScrollArea className="h-32 w-full">
+              <div className="text-gray-300 text-sm whitespace-pre-wrap">
+                {parsedData.description}
+              </div>
+            </ScrollArea>
+          </div>
         </div>
 
         <DialogFooter className="px-6 py-4 border-t border-gray-700 flex-shrink-0">
