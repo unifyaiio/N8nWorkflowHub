@@ -97,12 +97,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
         className="max-w-6xl w-[90vw] h-[90vh] flex flex-col p-0 bg-[#2a2a31] border-gray-700 rounded-lg"
       >
         <DialogHeader className="px-6 py-4 border-b border-gray-700 flex-shrink-0">
-          <div className="flex justify-between items-center">
-            <DialogTitle className="text-xl font-bold text-gray-100">{parsedData.name}</DialogTitle>
-            <Button variant="ghost" size="icon" onClick={onClose} className="text-gray-400 hover:text-white">
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
+          <DialogTitle className="text-xl font-bold text-gray-100">{parsedData.name}</DialogTitle>
         </DialogHeader>
 
         <div className="flex-grow overflow-hidden p-6">
