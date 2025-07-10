@@ -97,3 +97,12 @@ export const users = {
   password: "string",
   createdAt: "date"
 } as const;
+
+// Schema for plan response
+export const PlanResponseSchema = z.object({
+  plan: z.string(),
+  limit: z.string(),
+});
+
+export const PlanArrayResponseSchema = z.array(PlanResponseSchema);
+export type PlanResponse = z.infer<typeof PlanResponseSchema>;

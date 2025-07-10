@@ -1,4 +1,5 @@
-import { X, Copy, Plus } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { X, Copy, Plus, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Workflow, ParsedWorkflow } from "@shared/schema";
 import { parseWorkflowData } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { usePlan } from "@/contexts/PlanContext";
 import N8nWorkflowViewer from "@/components/workflow-viewer"; // Importa o novo viewer
 
 interface WorkflowModalProps {
@@ -17,11 +19,29 @@ interface WorkflowModalProps {
 
 export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: WorkflowModalProps) {
   const { toast } = useToast();
+  const { plan, usageCount, canViewWorkflow, incrementUsage } = usePlan();
   const parsedData = parseWorkflowData(rawWorkflow);
+  const hasIncrementedRef = useRef(false);
+
+  // Increment usage count when modal opens for the first time
+  useEffect(() => {
+    if (isOpen && plan?.plan === 'free' && canViewWorkflow && !hasIncrementedRef.current) {
+      incrementUsage();
+      hasIncrementedRef.current = true;
+    }
+    
+    // Reset when modal closes
+    if (!isOpen) {
+      hasIncrementedRef.current = false;
+    }
+  }, [isOpen, plan?.plan, canViewWorkflow, incrementUsage]);
 
   if (!isOpen || !parsedData) {
     return null;
   }
+
+  // Check if user can view workflow (only for free users)
+  const showLimitMessage = plan?.plan === 'free' && !canViewWorkflow;
 
   const handleCopyAndClose = () => {
     onCopy(parsedData);
@@ -102,7 +122,25 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
 
         <div className="flex-grow overflow-hidden p-6 flex flex-col">
           <div className="h-[60%] mb-2">
-            <N8nWorkflowViewer parsedWorkflow={parsedData} />
+            {showLimitMessage ? (
+              <div className="h-full flex items-center justify-center bg-gray-800 rounded-lg border border-gray-600">
+                <div className="text-center p-8">
+                  <Lock className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-gray-100 mb-2">Limit Reached</h3>
+                  <p className="text-gray-300 mb-4">
+                    You have reached your free plan limit of {plan?.limit} workflow views.
+                  </p>
+                  <p className="text-gray-400 text-sm">
+                    Current usage: {usageCount}/{plan?.limit}
+                  </p>
+                  <Badge variant="outline" className="mt-4 text-orange-400 border-orange-400">
+                    Free Plan
+                  </Badge>
+                </div>
+              </div>
+            ) : (
+              <N8nWorkflowViewer parsedWorkflow={parsedData} />
+            )}
           </div>
           
           {/* Description Section */}

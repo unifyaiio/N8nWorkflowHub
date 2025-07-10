@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Loader2, AlertCircle, RefreshCw, Workflow, LogOut, Key, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePlan } from "@/contexts/PlanContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +22,7 @@ export default function Home() {
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const { toast } = useToast();
   const { logout } = useAuth();
+  const { plan, usageCount, isLoading: planLoading } = usePlan();
 
   const {
     data: workflowResponse,
@@ -197,6 +199,13 @@ export default function Home() {
                 <h1 className="text-xl font-bold" style={{ color: "var(--n8n-text)" }}>
                   n8n Workflows
                 </h1>
+                {plan && plan.plan === 'free' && (
+                  <div className="mt-1">
+                    <Badge variant="outline" className="text-xs">
+                      Free Plan: {usageCount}/{plan.limit} workflows viewed
+                    </Badge>
+                  </div>
+                )}
                 <p className="text-sm text-gray-500">Manage your automation workflows</p>
               </div>
             </div>

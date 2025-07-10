@@ -241,7 +241,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                     <FormControl>
                       <Input
                         type="password"
-                        placeholder="Digite sua API Key do n8n"
+                        placeholder="Enter your n8n API Key"
                         className="border focus:ring-1 focus:border-transparent"
                         style={{
                           backgroundColor: "var(--n8n-bg)",
