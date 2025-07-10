@@ -63,3 +63,37 @@ export const LoginResponseSchema = z.array(z.object({
 }));
 
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
+// Schema para registro
+export const RegisterSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
+  confirmPassword: z.string().min(1, "Confirme sua senha"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "As senhas não coincidem",
+  path: ["confirmPassword"],
+});
+
+export type RegisterData = z.infer<typeof RegisterSchema>;
+
+// Schema para usuário
+export const UserSchema = z.object({
+  id: z.number(),
+  email: z.string().email(),
+  password: z.string(),
+  createdAt: z.date().optional(),
+});
+
+export type User = z.infer<typeof UserSchema>;
+
+// Schema para inserção de usuário
+export const InsertUserSchema = UserSchema.omit({ id: true, createdAt: true });
+export type InsertUser = z.infer<typeof InsertUserSchema>;
+
+// Tabela de usuários para Drizzle (placeholder - será implementado se necessário)
+export const users = {
+  id: "number",
+  email: "string", 
+  password: "string",
+  createdAt: "date"
+} as const;
