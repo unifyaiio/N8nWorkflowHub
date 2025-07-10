@@ -185,7 +185,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
 
         {existingCredentials && !isEditing ? (
           // View Mode - Display existing credentials
-          <div className="space-y-4">
+          (<div className="space-y-4">
             <div>
               <label className="text-sm font-medium" style={{ color: "var(--n8n-text)" }}>API Key</label>
               <div className="mt-1 p-3 border rounded-md" style={{ 
@@ -197,7 +197,6 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                 </span>
               </div>
             </div>
-
             <div>
               <label className="text-sm font-medium" style={{ color: "var(--n8n-text)" }}>Base URL</label>
               <div className="mt-1 p-3 border rounded-md" style={{ 
@@ -209,16 +208,13 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                 </span>
               </div>
             </div>
-
             <DialogFooter className="pt-4">
-              <Button type="button" variant="outline" onClick={onClose}>
-                Fechar
-              </Button>
+              <Button type="button" variant="outline" onClick={onClose}>Close</Button>
             </DialogFooter>
-          </div>
+          </div>)
         ) : (
           // Edit Mode - Form for editing/adding credentials
-          <Form {...form}>
+          (<Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
@@ -318,7 +314,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                 </Button>
               </DialogFooter>
             </form>
-          </Form>
+          </Form>)
         )}
       </DialogContent>
     </Dialog>
