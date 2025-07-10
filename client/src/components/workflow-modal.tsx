@@ -106,10 +106,10 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           </div>
           
           {/* Description Section */}
-          <div className="border-t border-gray-700 pt-2 flex-grow">
-            <h3 className="text-lg font-semibold text-gray-100 mb-2">Description</h3>
-            <ScrollArea className="h-full w-full">
-              <div className="text-gray-300 text-sm whitespace-pre-wrap pr-4">
+          <div className="border-t border-gray-700 pt-2 flex-grow min-h-0 flex flex-col">
+            <h3 className="text-lg font-semibold text-gray-100 mb-2 flex-shrink-0">Description</h3>
+            <ScrollArea className="flex-grow">
+              <div className="text-gray-300 text-sm whitespace-pre-wrap pr-4 leading-relaxed">
                 {parsedData.description}
               </div>
             </ScrollArea>
