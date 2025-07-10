@@ -58,7 +58,7 @@ export default function Login({ onLogin }: LoginProps) {
         } else {
           toast({
             title: "Erro no login",
-            description: "Token não recebido do servidor",
+            description: "E-mail ou senha invalidos",
             variant: "destructive",
           });
         }
