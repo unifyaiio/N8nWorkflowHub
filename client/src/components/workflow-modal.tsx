@@ -23,33 +23,69 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
   const parsedData = parseWorkflowData(rawWorkflow);
   const hasIncrementedRef = useRef(false);
 
-  // Increment usage count when modal opens for the first time
+  // Reset ref when modal closes
   useEffect(() => {
-    if (isOpen && plan?.plan === 'free' && canViewWorkflow && !hasIncrementedRef.current) {
-      incrementUsage();
-      hasIncrementedRef.current = true;
-    }
-    
-    // Reset when modal closes
     if (!isOpen) {
       hasIncrementedRef.current = false;
     }
-  }, [isOpen, plan?.plan, canViewWorkflow, incrementUsage]);
+  }, [isOpen]);
 
   if (!isOpen || !parsedData) {
     return null;
   }
 
-  // Check if user can view workflow (only for free users)
-  const showLimitMessage = plan?.plan === 'free' && !canViewWorkflow;
+  // Check if user has reached limit (only for free users)
+  const hasReachedLimit = plan?.plan === 'free' && !canViewWorkflow;
 
-  const handleCopyAndClose = () => {
+  const sendUpdateLimitEvent = async () => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      await fetch('https://api.yner.io/webhook/ipdate_limit', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      // Update local counter and refresh plan data
+      incrementUsage();
+    } catch (error) {
+      console.error('Failed to update limit:', error);
+    }
+  };
+
+  const handleCopyAndClose = async () => {
+    // Check if user can perform action
+    if (plan?.plan === 'free' && !canViewWorkflow) {
+      toast({
+        title: "Limit Reached",
+        description: "You have reached your free plan limit of 10 deploys.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Send update limit event for free users
+    if (plan?.plan === 'free') {
+      await sendUpdateLimitEvent();
+    }
+    
     onCopy(parsedData);
     onClose();
   };
 
   const handleAddToN8n = async () => {
     try {
+      // Check if user can perform action
+      if (plan?.plan === 'free' && !canViewWorkflow) {
+        toast({
+          title: "Limit Reached",
+          description: "You have reached your free plan limit of 10 deploys.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       toast({
         title: "Verifying API settings...",
         description: "Checking n8n credentials",
@@ -95,6 +131,11 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       });
 
       if (response.ok) {
+        // Send update limit event for free users after successful deploy
+        if (plan?.plan === 'free') {
+          await sendUpdateLimitEvent();
+        }
+        
         toast({
           title: "Success!",
           description: "Workflow successfully added to n8n",
@@ -123,7 +164,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
         <div className="flex-grow overflow-hidden p-6 flex flex-col">
           <div className="h-[60%] mb-2 relative">
             <N8nWorkflowViewer parsedWorkflow={parsedData} />
-            {showLimitMessage && (
+            {hasReachedLimit && (
               <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center rounded-lg">
                 <div className="text-center p-8 bg-gray-800 rounded-lg border border-gray-600">
                   <Lock className="h-12 w-12 text-gray-400 mx-auto mb-3" />
@@ -155,11 +196,19 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
 
         <DialogFooter className="px-6 py-4 border-t border-gray-700 flex-shrink-0">
             <Button variant="outline" onClick={onClose} className="bg-gray-600 hover:bg-gray-500 text-white border-gray-500">Cancel</Button>
-            <Button onClick={handleAddToN8n} className="bg-green-600 hover:bg-green-700 text-white">
+            <Button 
+              onClick={handleAddToN8n} 
+              disabled={hasReachedLimit}
+              className={`${hasReachedLimit ? 'bg-gray-500 cursor-not-allowed opacity-50' : 'bg-green-600 hover:bg-green-700'} text-white`}
+            >
               <Plus className="h-4 w-4 mr-2" />
               Add to n8n
             </Button>
-            <Button onClick={handleCopyAndClose} className="bg-[#FF9900] hover:bg-orange-600 text-white">
+            <Button 
+              onClick={handleCopyAndClose} 
+              disabled={hasReachedLimit}
+              className={`${hasReachedLimit ? 'bg-gray-500 cursor-not-allowed opacity-50' : 'bg-[#FF9900] hover:bg-orange-600'} text-white`}
+            >
               <Copy className="h-4 w-4 mr-2" />
               Copy Workflow JSON
             </Button>

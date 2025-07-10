@@ -141,6 +141,10 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Moved usage counter from poor header location to elegant badge in top-right corner
 ✓ Changed terminology from "views" to "deploys" to match actual functionality
 ✓ Ensured counter displays exact limit value from API response
+✓ Modified deploy counting to only trigger on "Add to n8n" and "Copy Workflow" actions
+✓ Added webhook integration to https://api.yner.io/webhook/ipdate_limit for deploy tracking
+✓ Implemented button disabling when free users reach 10 deploy limit
+✓ Added visual feedback with disabled button states and limit messages
 
 ## User Preferences
 
