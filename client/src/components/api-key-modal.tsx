@@ -171,14 +171,14 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
             {existingCredentials && !isEditing && (
               <Button variant="ghost" size="sm" onClick={handleEdit}>
                 <Edit className="h-4 w-4 mr-1" />
-                Editar
+                Edit
               </Button>
             )}
           </div>
           <DialogDescription className="text-gray-500">
             {existingCredentials && !isEditing 
-              ? "Suas credenciais configuradas do n8n" 
-              : "Configure suas credenciais do n8n para integração completa"
+              ? "Your configured n8n credentials" 
+              : "Configure your n8n credentials for full integration"
             }
           </DialogDescription>
         </DialogHeader>
