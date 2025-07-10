@@ -121,25 +121,24 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
         </DialogHeader>
 
         <div className="flex-grow overflow-hidden p-6 flex flex-col">
-          <div className="h-[60%] mb-2">
-            {showLimitMessage ? (
-              <div className="h-full flex items-center justify-center bg-gray-800 rounded-lg border border-gray-600">
-                <div className="text-center p-8">
-                  <Lock className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-100 mb-2">Limit Reached</h3>
-                  <p className="text-gray-300 mb-4">
+          <div className="h-[60%] mb-2 relative">
+            <N8nWorkflowViewer parsedWorkflow={parsedData} />
+            {showLimitMessage && (
+              <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center rounded-lg">
+                <div className="text-center p-8 bg-gray-800 rounded-lg border border-gray-600">
+                  <Lock className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                  <h3 className="text-lg font-semibold text-gray-100 mb-2">Interaction Disabled</h3>
+                  <p className="text-gray-300 mb-3 text-sm">
                     You have reached your free plan limit of {plan?.limit} workflow deploys.
                   </p>
-                  <p className="text-gray-400 text-sm">
-                    Current usage: {usageCount}/{plan?.limit}
+                  <p className="text-gray-400 text-xs">
+                    Usage: {usageCount}/{plan?.limit}
                   </p>
-                  <Badge variant="outline" className="mt-4 text-orange-400 border-orange-400">
+                  <Badge variant="outline" className="mt-3 text-orange-400 border-orange-400 text-xs">
                     Free Plan
                   </Badge>
                 </div>
               </div>
-            ) : (
-              <N8nWorkflowViewer parsedWorkflow={parsedData} />
             )}
           </div>
           

@@ -50,7 +50,12 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
         console.log('Plan response:', result);
         
         if (Array.isArray(result) && result.length > 0) {
-          setPlan(result[0]);
+          const planData = result[0];
+          // Set default limit to 10 for free plans if API returns 0
+          if (planData.plan === 'free' && planData.limit === '0') {
+            planData.limit = '10';
+          }
+          setPlan(planData);
           // Load usage count from localStorage
           const savedUsage = localStorage.getItem('workflow_usage_count');
           setUsageCount(savedUsage ? parseInt(savedUsage) : 0);
