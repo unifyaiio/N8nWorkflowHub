@@ -50,8 +50,8 @@ export type ParsedWorkflow = z.infer<typeof ParsedWorkflowSchema>;
 
 // Schema para login
 export const LoginSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(1, "Senha é obrigatória"),
+  email: z.string().email("Invalid email"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export type LoginData = z.infer<typeof LoginSchema>;
@@ -66,11 +66,11 @@ export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 
 // Schema para registro
 export const RegisterSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
-  confirmPassword: z.string().min(1, "Confirme sua senha"),
+  email: z.string().email("Invalid email"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "As senhas não coincidem",
+  message: "Passwords do not match",
   path: ["confirmPassword"],
 });
 

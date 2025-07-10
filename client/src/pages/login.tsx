@@ -73,8 +73,8 @@ export default function Login({ onLogin }: LoginProps) {
           const loginData = result[0];
           
           toast({
-            title: loginData.message || "Login realizado com sucesso!",
-            description: "Redirecionando para a página principal...",
+            title: loginData.message || "Login successful!",
+            description: "Redirecting to main page...",
           });
           
           // Salvar o token no localStorage
@@ -84,24 +84,24 @@ export default function Login({ onLogin }: LoginProps) {
           onLogin(loginData.token);
         } else {
           toast({
-            title: "Erro no login",
-            description: "E-mail ou senha inválidos",
+            title: "Login error",
+            description: "Invalid email or password",
             variant: "destructive",
           });
         }
       } else {
         const errorData = await response.json().catch(() => ({}));
         toast({
-          title: "Erro no login",
-          description: errorData.message || "Credenciais inválidas",
+          title: "Login error",
+          description: errorData.message || "Invalid credentials",
           variant: "destructive",
         });
       }
     } catch (error) {
       console.error('Erro no login:', error);
       toast({
-        title: "Erro de conexão",
-        description: "Não foi possível conectar ao servidor",
+        title: "Connection error",
+        description: "Could not connect to server",
         variant: "destructive",
       });
     } finally {
@@ -132,8 +132,8 @@ export default function Login({ onLogin }: LoginProps) {
           const registerData = result[0];
           
           toast({
-            title: registerData.message || "Registro realizado com sucesso!",
-            description: "Redirecionando para a página principal...",
+            title: registerData.message || "Registration successful!",
+            description: "Redirecting to main page...",
           });
           
           // Salvar o token no localStorage
@@ -143,24 +143,24 @@ export default function Login({ onLogin }: LoginProps) {
           onLogin(registerData.token);
         } else {
           toast({
-            title: "Erro no registro",
-            description: "Não foi possível criar a conta",
+            title: "Registration error",
+            description: "Could not create account",
             variant: "destructive",
           });
         }
       } else {
         const errorData = await response.json().catch(() => ({}));
         toast({
-          title: "Erro no registro",
-          description: errorData.message || "Não foi possível criar a conta",
+          title: "Registration error", 
+          description: errorData.message || "Could not create account",
           variant: "destructive",
         });
       }
     } catch (error) {
       console.error('Erro no registro:', error);
       toast({
-        title: "Erro de conexão",
-        description: "Não foi possível conectar ao servidor",
+        title: "Connection error",
+        description: "Could not connect to server",
         variant: "destructive",
       });
     } finally {
@@ -181,7 +181,7 @@ export default function Login({ onLogin }: LoginProps) {
             n8n Workflows
           </h1>
           <p className="text-gray-500">
-            Entre com seus dados para acessar os workflows
+            Enter your credentials to access workflows
           </p>
         </div>
 
@@ -193,16 +193,16 @@ export default function Login({ onLogin }: LoginProps) {
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Registrar</TabsTrigger>
+              <TabsTrigger value="register">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login">
               <CardHeader className="space-y-1">
                 <CardTitle className="text-xl text-center" style={{ color: "var(--n8n-text)" }}>
-                  Fazer Login
+                  Sign In
                 </CardTitle>
                 <CardDescription className="text-center text-gray-500">
-                  Entre com suas credenciais para acessar
+                  Enter your credentials to access
                 </CardDescription>
               </CardHeader>
             
@@ -239,12 +239,12 @@ export default function Login({ onLogin }: LoginProps) {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel style={{ color: "var(--n8n-text)" }}>Senha</FormLabel>
+                          <FormLabel style={{ color: "var(--n8n-text)" }}>Password</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input
                                 type={showPassword ? "text" : "password"}
-                                placeholder="Digite sua senha"
+                                placeholder="Enter your password"
                                 className="border focus:ring-1 focus:border-transparent pr-10"
                                 style={{
                                   backgroundColor: "var(--n8n-bg)",
@@ -285,12 +285,12 @@ export default function Login({ onLogin }: LoginProps) {
                       {isLoading ? (
                         <>
                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Entrando...
+                          Signing in...
                         </>
                       ) : (
                         <>
                           <LogIn className="h-4 w-4 mr-2" />
-                          Entrar
+                          Sign In
                         </>
                       )}
                     </Button>
@@ -302,10 +302,10 @@ export default function Login({ onLogin }: LoginProps) {
             <TabsContent value="register">
               <CardHeader className="space-y-1">
                 <CardTitle className="text-xl text-center" style={{ color: "var(--n8n-text)" }}>
-                  Criar Conta
+                  Create Account
                 </CardTitle>
                 <CardDescription className="text-center text-gray-500">
-                  Registre-se para acessar os workflows
+                  Register to access workflows
                 </CardDescription>
               </CardHeader>
             
@@ -342,12 +342,12 @@ export default function Login({ onLogin }: LoginProps) {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel style={{ color: "var(--n8n-text)" }}>Senha</FormLabel>
+                          <FormLabel style={{ color: "var(--n8n-text)" }}>Password</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input
                                 type={showPassword ? "text" : "password"}
-                                placeholder="Digite sua senha (mínimo 6 caracteres)"
+                                placeholder="Enter your password (minimum 6 characters)"
                                 className="border focus:ring-1 focus:border-transparent pr-10"
                                 style={{
                                   backgroundColor: "var(--n8n-bg)",
@@ -382,12 +382,12 @@ export default function Login({ onLogin }: LoginProps) {
                       name="confirmPassword"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel style={{ color: "var(--n8n-text)" }}>Confirmar Senha</FormLabel>
+                          <FormLabel style={{ color: "var(--n8n-text)" }}>Confirm Password</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input
                                 type={showConfirmPassword ? "text" : "password"}
-                                placeholder="Confirme sua senha"
+                                placeholder="Confirm your password"
                                 className="border focus:ring-1 focus:border-transparent pr-10"
                                 style={{
                                   backgroundColor: "var(--n8n-bg)",
@@ -428,12 +428,12 @@ export default function Login({ onLogin }: LoginProps) {
                       {isLoading ? (
                         <>
                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Registrando...
+                          Creating account...
                         </>
                       ) : (
                         <>
                           <UserPlus className="h-4 w-4 mr-2" />
-                          Criar Conta
+                          Create Account
                         </>
                       )}
                     </Button>

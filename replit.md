@@ -131,6 +131,10 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Added description display below workflow iframe in modal view
 ✓ Improved workflow modal layout with scrollable description section
 ✓ Updated parsing logic to handle new API response format directly
+✓ Implemented registration functionality alongside login with tabbed interface
+✓ Added email URL parameter detection to pre-fill login/register forms
+✓ Translated all login/register interface text from Portuguese to English
+✓ Added form validation and proper error handling for both login and register flows
 
 ## User Preferences
 
