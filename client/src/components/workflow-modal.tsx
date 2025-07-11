@@ -60,6 +60,28 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
     }
   };
 
+  const trackCopyAction = async (workflowId: string) => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      await fetch('/api/track-copy', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ workflowId }),
+      });
+    } catch (error) {
+      console.error('Failed to track copy:', error);
+      // Check if error is related to JWT expiration
+      if (error instanceof Error && error.message.includes('401')) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
+      }
+    }
+  };
+
   const handleCopyAndClose = async () => {
     // Check if user can perform action
     if (plan?.plan === 'free' && !canViewWorkflow) {
@@ -70,6 +92,9 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       });
       return;
     }
+
+    // Track copy action with workflow ID
+    await trackCopyAction(rawWorkflow.id);
 
     // Send update limit event for free users
     if (plan?.plan === 'free') {

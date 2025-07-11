@@ -152,6 +152,11 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Implemented JWT expiration detection and automatic redirect to login page
 ✓ Added comprehensive 401 error handling across all API calls and contexts
 ✓ System now removes expired tokens and redirects users seamlessly
+✓ Disabled 30-minute cache for fresh API data testing per user request
+✓ Updated API data structure to handle new webhook format with id/title/description/tags/link
+✓ Implemented workflow ID tracking for copy actions via /api/track-copy endpoint
+✓ Added webhook call to https://api.yner.io/webhook/get_workflows_id when copying JSON
+✓ Modified parseWorkflowData to handle new simplified data structure without complex JSON parsing
 
 ## User Preferences
 

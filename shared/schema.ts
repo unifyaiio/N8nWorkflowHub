@@ -2,10 +2,14 @@ import { z } from "zod";
 
 // Schema para os dados BRUTOS que vêm da sua API
 export const ApiWorkflowSchema = z.object({
-  TITLE: z.string(),
-  description: z.string().nullable().optional(),
-  workflow: z.string(), // O JSON do workflow como uma string
-  link: z.string().optional(), // URL do workflow no n8n.io
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  tags: z.string().nullable().optional(),
+  link: z.string(),
+  // Legacy fields for backward compatibility
+  TITLE: z.string().optional(),
+  workflow: z.string().optional(), // O JSON do workflow como uma string
 });
 
 // Schema para a resposta completa da API (um array de workflows)

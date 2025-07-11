@@ -33,7 +33,7 @@ export default function WorkflowCard({ workflow, onCopy, onViewDetails, index }:
           <div className="flex items-start justify-between mb-3">
             <h3 className="text-lg font-semibold line-clamp-2 flex-1 pr-3"
                 style={{ color: "var(--n8n-text)" }}>
-              {cleanTitle(workflow.TITLE)}
+              {cleanTitle(workflow.title || workflow.TITLE)}
             </h3>
             <div className="flex items-center space-x-2 flex-shrink-0">
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--n8n-success)" }}></div>

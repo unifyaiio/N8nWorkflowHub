@@ -17,6 +17,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Always fetch fresh data (cache disabled for testing)
       console.log('Fetching fresh workflow data from external API...');
+      
+      const now = Date.now();
         
         // Get the Bearer token from the Authorization header
         const authHeader = req.headers.authorization;
@@ -59,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (search) {
         const searchLower = search.toLowerCase();
         filteredWorkflows = workflowCache.filter(workflow => {
-          const title = workflow.TITLE?.toLowerCase() || '';
+          const title = workflow.title?.toLowerCase() || '';
           const description = workflow.description?.toLowerCase() || '';
           return title.includes(searchLower) || description.includes(searchLower);
         });
@@ -211,6 +213,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error setting n8n API credentials:", error);
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to set API credentials" 
+      });
+    }
+  });
+
+  // API endpoint to track workflow copy actions
+  app.post("/api/track-copy", async (req, res) => {
+    try {
+      const { workflowId } = req.body;
+      
+      if (!workflowId) {
+        return res.status(400).json({ message: "Workflow ID is required" });
+      }
+
+      // Get the Bearer token from the Authorization header
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+      
+      const headers: Record<string, string> = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      };
+      
+      // Add Authorization header if token is provided
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await fetch("https://api.yner.io/webhook/get_workflows_id", {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ id: workflowId })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to track copy: ${response.status} ${response.statusText}`);
+      }
+      
+      const result = await response.json();
+      res.json(result);
+    } catch (error) {
+      console.error("Error tracking copy:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to track copy" 
       });
     }
   });

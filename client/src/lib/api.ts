@@ -11,55 +11,31 @@ import { Workflow, ParsedWorkflow, ApiWorkflowSchema, ParsedDataSchema } from "@
  * @returns {ParsedWorkflow | null} - A clean, parsed workflow object or null if validation fails.
  */
 export const parseWorkflowData = (rawWorkflow: any): ParsedWorkflow | null => {
-  // Use safeParse on the main object to avoid throwing errors on invalid data.
-  const initialParse = ApiWorkflowSchema.safeParse(rawWorkflow);
-
-  if (!initialParse.success) {
-    console.error("Failed to parse initial workflow object:", {
-      title: rawWorkflow?.TITLE,
-      error: initialParse.error.issues,
-    });
-    return null;
-  }
-
   try {
-    // Clean the workflow string by removing the "WORKFLOW CODE:" prefix
-    const rawWorkflowString = initialParse.data.workflow;
-    const cleanedWorkflowString = rawWorkflowString.replace(/^WORKFLOW CODE:\s*/, '').trim();
-    const innerJson = JSON.parse(cleanedWorkflowString);
-
-    // Now, validate the *inner* JSON data against the parsed schema.
-    const parsedResult = ParsedDataSchema.safeParse(innerJson);
-
-    if (!parsedResult.success) {
-      console.error("Failed to parse inner workflow JSON:", {
-        title: initialParse.data.TITLE,
-        error: parsedResult.error.issues,
-      });
-      return null;
-    }
-
-    const parsedData = parsedResult.data;
-
-    // Extract tags from the description text using a regular expression.
-    const description = initialParse.data.description || "";
-    const useCasesMatch = description.match(/Main use cases:\s*([\s\S]*)/i);
-    const tags = useCasesMatch
-      ? useCasesMatch[1].split(',').map(tag => tag.replace(/\*\*/g, '').trim()).filter(Boolean)
-      : [];
-
-    // Combine all data into our final, structured object for the frontend.
-    return {
-      id: parsedData.meta?.instanceId || 'N/A',
-      name: cleanTitle(initialParse.data.TITLE),
-      description: initialParse.data.description || 'No description available for this workflow.',
-      tags,
-      nodes: parsedData.nodes || [],
-      // Keep the cleaned JSON string for the copy function
-      workflowJsonString: cleanedWorkflowString 
+    // Validate que o objeto principal está correto
+    const validatedWorkflow = ApiWorkflowSchema.parse(rawWorkflow);
+    
+    // Para o novo formato, não temos workflow JSON interno, então criamos um JSON simples
+    const workflowJsonString = JSON.stringify({
+      id: validatedWorkflow.id,
+      name: validatedWorkflow.title,
+      description: validatedWorkflow.description,
+      tags: validatedWorkflow.tags ? validatedWorkflow.tags.split(',').map(tag => tag.trim()) : [],
+      link: validatedWorkflow.link
+    });
+    
+    const result: ParsedWorkflow = {
+      id: validatedWorkflow.id,
+      name: cleanTitle(validatedWorkflow.title || validatedWorkflow.TITLE),
+      description: cleanDescription(validatedWorkflow.description),
+      tags: validatedWorkflow.tags ? validatedWorkflow.tags.split(',').map(tag => tag.trim()) : [],
+      nodes: [], // Não temos nodes no novo formato
+      workflowJsonString: workflowJsonString
     };
+    
+    return result;
   } catch (error) {
-    console.error("Error parsing WORKFLOW_CODE JSON string:", error);
+    console.error('Failed to parse workflow data:', error);
     return null;
   }
 };
