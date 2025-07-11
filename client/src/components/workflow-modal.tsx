@@ -8,7 +8,6 @@ import { Workflow, ParsedWorkflow } from "@shared/schema";
 import { parseWorkflowData } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { usePlan } from "@/contexts/PlanContext";
-import { handleAuthError, performLogout } from "@/lib/authUtils";
 import N8nWorkflowViewer from "@/components/workflow-viewer"; // Importa o novo viewer
 
 interface WorkflowModalProps {
@@ -41,36 +40,17 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
   const sendUpdateLimitEvent = async () => {
     try {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch('https://api.yner.io/webhook/ipdate_limit', {
+      await fetch('https://api.yner.io/webhook/ipdate_limit', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
       });
-      
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          toast({
-            title: "Session Expired",
-            description: "Your session has expired. Please login again.",
-            variant: "destructive",
-          });
-          logout();
-          window.location.href = '/';
-          return;
-        }
-        throw new Error(`Failed to update limit: ${response.status}`);
-      }
-      
       // Update local counter and refresh plan data
       incrementUsage();
     } catch (error) {
       console.error('Failed to update limit:', error);
-      // Verificar se é erro de autenticação
-      if (handleAuthError(error, logout)) {
-        return;
-      }
     }
   };
 
@@ -122,15 +102,6 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       });
 
       if (!verifyResponse.ok) {
-        if (verifyResponse.status === 401 || verifyResponse.status === 403) {
-          toast({
-            title: "Session Expired",
-            description: "Your session has expired. Please login again.",
-            variant: "destructive",
-          });
-          performLogout();
-          return;
-        }
         throw new Error('Failed to verify API settings. Please configure your n8n credentials first.');
       }
 
@@ -170,23 +141,9 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           description: "Workflow successfully added to n8n",
         });
       } else {
-        if (response.status === 401 || response.status === 403) {
-          toast({
-            title: "Session Expired",
-            description: "Your session has expired. Please login again.",
-            variant: "destructive",
-          });
-          performLogout();
-          return;
-        }
         throw new Error(`Failed to add workflow: ${response.status}`);
       }
     } catch (error) {
-      // Verificar se é erro de autenticação
-      if (handleAuthError(error)) {
-        return;
-      }
-      
       toast({
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to add workflow to n8n",

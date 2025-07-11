@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { PlanResponse } from '@shared/schema';
-import { checkTokenBeforeRequest, handleAuthError, performLogout } from '@/lib/authUtils';
 
 interface PlanContextType {
   plan: PlanResponse | null;
@@ -32,13 +31,12 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
 
   const fetchPlan = async () => {
     try {
-      // Verificar token antes de fazer a requisição
-      if (!checkTokenBeforeRequest()) {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
         setIsLoading(false);
         return;
       }
 
-      const token = localStorage.getItem('auth_token');
       const response = await fetch('https://api.yner.io/webhook/get_n8n_plan', {
         method: 'GET',
         headers: {
@@ -72,19 +70,11 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
             setUsageCount(savedUsage ? parseInt(savedUsage) : 0);
           }
         }
-      } else if (response.status === 401 || response.status === 403) {
-        // Token expirado ou não autorizado
-        console.error('Token expired or unauthorized:', response.status);
-        performLogout();
       } else {
         console.error('Failed to fetch plan:', response.status);
       }
     } catch (error) {
       console.error('Error fetching plan:', error);
-      // Verificar se é erro de autenticação
-      if (handleAuthError(error)) {
-        return;
-      }
     } finally {
       setIsLoading(false);
     }

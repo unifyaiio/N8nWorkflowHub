@@ -48,12 +48,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clearTimeout(timeoutId);
         
         if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            // Token expirado ou não autorizado - propagar erro para cliente
-            return res.status(401).json({ 
-              message: "Token expired or unauthorized. Please login again." 
-            });
-          }
           throw new Error(`Failed to fetch workflows: ${response.status} ${response.statusText}`);
         }
         
