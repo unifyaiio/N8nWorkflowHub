@@ -217,8 +217,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
-          title: parsedData.name,
-          workflow: JSON.parse(parsedData.workflowJsonString)
+          workflowId: rawWorkflow.id
         })
       });
 

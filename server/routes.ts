@@ -142,9 +142,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint to create workflow in n8n
   app.post("/api/create-workflow", async (req, res) => {
     try {
+      const { workflowId } = req.body;
+      
       // Get the Bearer token from the Authorization header
       const authHeader = req.headers.authorization;
       const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+      
+      console.log('Received create workflow request for ID:', workflowId);
       
       const headers: Record<string, string> = {
         'Accept': 'application/json',
@@ -156,19 +160,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headers['Authorization'] = `Bearer ${token}`;
       }
       
-      const response = await fetch("https://api.yner.io/webhook/create_workflow", {
+      // Send only the workflow ID to the new webhook
+      const response = await fetch("https://api.yner.io/webhook/create_workflow1", {
         method: 'POST',
         headers,
-        body: JSON.stringify(req.body)
+        body: JSON.stringify({
+          id: workflowId
+        })
       });
       
+      console.log('Create workflow webhook response status:', response.status);
+      
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Create workflow webhook error:', errorText);
         return res.status(response.status).json({ 
           message: `Failed to create workflow: ${response.status} ${response.statusText}` 
         });
       }
       
       const data = await response.json();
+      console.log('Workflow created successfully via webhook');
       res.json(data);
     } catch (error) {
       console.error("Error creating workflow:", error);
