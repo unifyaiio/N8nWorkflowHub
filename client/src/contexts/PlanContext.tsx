@@ -70,11 +70,23 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
             setUsageCount(savedUsage ? parseInt(savedUsage) : 0);
           }
         }
+      } else if (response.status === 401) {
+        // Handle JWT expiration
+        console.error('JWT expired, redirecting to login');
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
       } else {
         console.error('Failed to fetch plan:', response.status);
       }
     } catch (error) {
       console.error('Error fetching plan:', error);
+      // Check if error is related to JWT expiration
+      if (error instanceof Error && error.message.includes('401')) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
+      }
     } finally {
       setIsLoading(false);
     }

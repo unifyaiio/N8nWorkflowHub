@@ -149,6 +149,9 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Removed webhook tracking for paid plans (monthly/yearly) - only free plans trigger webhook
 ✓ Added green "monthly • unlimited" and "yearly • unlimited" badges for paid users
 ✓ Ensured all restrictions and limitations only apply to free plan users
+✓ Implemented JWT expiration detection and automatic redirect to login page
+✓ Added comprehensive 401 error handling across all API calls and contexts
+✓ System now removes expired tokens and redirects users seamlessly
 
 ## User Preferences
 

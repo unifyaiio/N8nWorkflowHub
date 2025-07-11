@@ -64,12 +64,21 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
           setExistingCredentials(null);
           setIsEditing(true);
         }
+      } else if (response.status === 401) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
       } else {
         setExistingCredentials(null);
         setIsEditing(true);
       }
     } catch (error) {
       console.error('Error fetching existing credentials:', error);
+      if (error instanceof Error && error.message.includes('401')) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
+      }
       setExistingCredentials(null);
       setIsEditing(true);
     } finally {
@@ -115,6 +124,10 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
         // Refresh credentials and switch to view mode
         await fetchExistingCredentials();
         setIsEditing(false);
+      } else if (response.status === 401) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
       } else {
         const errorData = await response.json().catch(() => ({}));
         toast({

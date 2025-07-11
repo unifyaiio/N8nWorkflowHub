@@ -51,6 +51,12 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       incrementUsage();
     } catch (error) {
       console.error('Failed to update limit:', error);
+      // Check if error is related to JWT expiration
+      if (error instanceof Error && error.message.includes('401')) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
+      }
     }
   };
 
@@ -102,6 +108,11 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       });
 
       if (!verifyResponse.ok) {
+        if (verifyResponse.status === 401) {
+          localStorage.removeItem('auth_token');
+          window.location.href = '/login';
+          return;
+        }
         throw new Error('Failed to verify API settings. Please configure your n8n credentials first.');
       }
 
@@ -140,6 +151,10 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
           title: "Success!",
           description: "Workflow successfully added to n8n",
         });
+      } else if (response.status === 401) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+        return;
       } else {
         throw new Error(`Failed to add workflow: ${response.status}`);
       }
