@@ -3,10 +3,10 @@ import { createServer, type Server } from "http";
 import { ApiResponseSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // In-memory cache for workflows - CACHE DISABLED FOR TESTING
+  // In-memory cache for workflows
   let workflowCache: any[] = [];
   let lastFetchTime = 0;
-  const CACHE_DURATION = 0; // Cache disabled
+  const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
 
   // API endpoint to fetch workflows from external source with pagination
   app.get("/api/workflows", async (req, res) => {
@@ -15,10 +15,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = parseInt(req.query.limit as string) || 20;
       const search = req.query.search as string || '';
       
-      // Always fetch fresh data (cache disabled for testing)
-      console.log('Fetching fresh workflow data from external API...');
-      
+      // Check if we need to refresh cache
       const now = Date.now();
+      const shouldRefreshCache = !workflowCache.length || (now - lastFetchTime > CACHE_DURATION);
+      
+      if (shouldRefreshCache) {
+        console.log('Fetching fresh workflow data from external API...');
         
         // Get the Bearer token from the Authorization header
         const authHeader = req.headers.authorization;
@@ -54,7 +56,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Update cache with fresh data
         workflowCache = Array.isArray(data) ? data : [];
         lastFetchTime = now;
-        console.log(`Fetched ${workflowCache.length} workflows`);
+        console.log(`Cached ${workflowCache.length} workflows`);
+      } else {
+        console.log('Using cached workflow data');
+      }
       
       // Filter workflows based on search query
       let filteredWorkflows = workflowCache;
