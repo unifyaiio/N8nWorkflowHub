@@ -63,7 +63,7 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
   const trackCopyAction = async (workflowId: string) => {
     try {
       const token = localStorage.getItem('auth_token');
-      await fetch('/api/track-copy', {
+      const response = await fetch('/api/track-copy', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -71,10 +71,19 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
         },
         body: JSON.stringify({ workflowId }),
       });
+      
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+          // Return the full workflow JSON from the webhook
+          return result.data[0].payload;
+        }
+      }
+      
+      return null;
     } catch (error) {
       console.error('Failed to track copy:', error);
-      // Don't interrupt the copy flow for tracking failures
-      // Just log the error and continue
+      return null;
     }
   };
 
@@ -89,15 +98,34 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       return;
     }
 
-    // Track copy action with workflow ID
-    await trackCopyAction(rawWorkflow.id);
+    // Track copy action with workflow ID and get full workflow JSON
+    const fullWorkflowJson = await trackCopyAction(rawWorkflow.id);
 
     // Send update limit event for free users
     if (plan?.plan === 'free') {
       await sendUpdateLimitEvent();
     }
     
-    onCopy(parsedData);
+    // If we got the full workflow JSON, copy that instead
+    if (fullWorkflowJson) {
+      const success = await import("@/lib/api").then(api => api.copyToClipboard(JSON.stringify(fullWorkflowJson, null, 2)));
+      if (success) {
+        toast({
+          title: "Full Workflow Copied!",
+          description: "Complete n8n workflow JSON copied to clipboard",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to copy workflow JSON",
+          variant: "destructive",
+        });
+      }
+    } else {
+      // Fallback to original behavior
+      onCopy(parsedData);
+    }
+    
     onClose();
   };
 

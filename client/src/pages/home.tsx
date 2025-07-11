@@ -65,40 +65,59 @@ export default function Home() {
   const pagination = workflowResponse?.pagination;
 
   const handleCopyWorkflow = async (workflow: WorkflowType) => {
-    const parsedWorkflow = parseWorkflowData(workflow);
-    if (!parsedWorkflow) {
-      toast({
-        title: "Error",
-        description: "Failed to parse workflow data",
-        variant: "destructive",
-      });
-      return;
-    }
+    // Track copy action with workflow ID and get full workflow JSON
+    const fullWorkflowJson = await trackCopyAction(workflow.id);
     
-    // Track copy action with workflow ID
-    await trackCopyAction(workflow.id);
-    
-    const cleanJson = getWorkflowJson(parsedWorkflow);
-    const success = await import("@/lib/api").then(api => api.copyToClipboard(cleanJson));
-    
-    if (success) {
-      toast({
-        title: "Success!",
-        description: "Workflow code copied to clipboard",
-      });
+    if (fullWorkflowJson) {
+      // Use the full workflow JSON from the webhook
+      const success = await import("@/lib/api").then(api => api.copyToClipboard(JSON.stringify(fullWorkflowJson, null, 2)));
+      
+      if (success) {
+        toast({
+          title: "Full Workflow Copied!",
+          description: "Complete n8n workflow JSON copied to clipboard",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to copy workflow JSON",
+          variant: "destructive",
+        });
+      }
     } else {
-      toast({
-        title: "Error",
-        description: "Failed to copy workflow code",
-        variant: "destructive",
-      });
+      // Fallback to original behavior
+      const parsedWorkflow = parseWorkflowData(workflow);
+      if (!parsedWorkflow) {
+        toast({
+          title: "Error",
+          description: "Failed to parse workflow data",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      const cleanJson = getWorkflowJson(parsedWorkflow);
+      const success = await import("@/lib/api").then(api => api.copyToClipboard(cleanJson));
+      
+      if (success) {
+        toast({
+          title: "Success!",
+          description: "Workflow code copied to clipboard",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to copy workflow code",
+          variant: "destructive",
+        });
+      }
     }
   };
 
   const trackCopyAction = async (workflowId: string) => {
     try {
       const token = localStorage.getItem('auth_token');
-      await fetch('/api/track-copy', {
+      const response = await fetch('/api/track-copy', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -106,11 +125,21 @@ export default function Home() {
         },
         body: JSON.stringify({ workflowId }),
       });
+      
       console.log('Copy tracking sent for workflow ID:', workflowId);
+      
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+          // Return the full workflow JSON from the webhook
+          return result.data[0].payload;
+        }
+      }
+      
+      return null;
     } catch (error) {
       console.error('Failed to track copy:', error);
-      // Don't interrupt the copy flow for tracking failures
-      // Just log the error and continue
+      return null;
     }
   };
 
