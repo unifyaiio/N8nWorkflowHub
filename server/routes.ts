@@ -222,6 +222,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { workflowId } = req.body;
       
+      console.log('Received track-copy request for workflow ID:', workflowId);
+      
       if (!workflowId) {
         return res.status(400).json({ message: "Workflow ID is required" });
       }
@@ -240,18 +242,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headers['Authorization'] = `Bearer ${token}`;
       }
       
-      const response = await fetch("https://api.yner.io/webhook/get_workflows_id", {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ id: workflowId })
+      console.log('Sending GET to get_workflows_id webhook with ID:', workflowId);
+      
+      const response = await fetch(`https://api.yner.io/webhook/get_workflows_id?id=${workflowId}`, {
+        method: 'GET',
+        headers
       });
       
+      console.log('Webhook response status:', response.status);
+      
       if (!response.ok) {
-        throw new Error(`Failed to track copy: ${response.status} ${response.statusText}`);
+        const errorText = await response.text();
+        console.error('Webhook error response:', errorText);
+        
+        // Don't throw an error for tracking failures - just log them
+        console.log('Copy tracking failed, but continuing with normal flow');
+        return res.json({ success: false, message: `Webhook failed: ${response.status} ${response.statusText}` });
       }
       
       const result = await response.json();
-      res.json(result);
+      console.log('Webhook response data:', result);
+      res.json({ success: true, data: result });
     } catch (error) {
       console.error("Error tracking copy:", error);
       res.status(500).json({ 

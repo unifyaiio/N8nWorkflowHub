@@ -73,12 +73,8 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
       });
     } catch (error) {
       console.error('Failed to track copy:', error);
-      // Check if error is related to JWT expiration
-      if (error instanceof Error && error.message.includes('401')) {
-        localStorage.removeItem('auth_token');
-        window.location.href = '/login';
-        return;
-      }
+      // Don't interrupt the copy flow for tracking failures
+      // Just log the error and continue
     }
   };
 

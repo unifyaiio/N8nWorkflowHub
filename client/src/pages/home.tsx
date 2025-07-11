@@ -74,6 +74,10 @@ export default function Home() {
       });
       return;
     }
+    
+    // Track copy action with workflow ID
+    await trackCopyAction(workflow.id);
+    
     const cleanJson = getWorkflowJson(parsedWorkflow);
     const success = await import("@/lib/api").then(api => api.copyToClipboard(cleanJson));
     
@@ -91,7 +95,29 @@ export default function Home() {
     }
   };
 
+  const trackCopyAction = async (workflowId: string) => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      await fetch('/api/track-copy', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ workflowId }),
+      });
+      console.log('Copy tracking sent for workflow ID:', workflowId);
+    } catch (error) {
+      console.error('Failed to track copy:', error);
+      // Don't interrupt the copy flow for tracking failures
+      // Just log the error and continue
+    }
+  };
+
   const handleCopyParsedWorkflow = async (parsedWorkflow: any) => {
+    // Track copy action with workflow ID
+    await trackCopyAction(parsedWorkflow.id);
+    
     const success = await import("@/lib/api").then(api => api.copyToClipboard(parsedWorkflow.workflowJsonString));
     
     if (success) {
