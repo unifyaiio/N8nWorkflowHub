@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import TestApp from "./TestApp";
+import SimpleApp from "./SimpleApp";
 import "./index.css";
 
-// Temporary test to debug the issue
-createRoot(document.getElementById("root")!).render(<TestApp />);
+// Test with simpler app first
+createRoot(document.getElementById("root")!).render(<SimpleApp />);
