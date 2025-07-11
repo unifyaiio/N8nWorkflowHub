@@ -42,12 +42,25 @@ export default function Home() {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
       });
+      
       if (!response.ok) {
-        throw new Error('Failed to fetch workflows');
+        if (response.status === 401 || response.status === 403) {
+          // Token expirado - redirecionar para login
+          toast({
+            title: "Session Expired",
+            description: "Your session has expired. Please login again.",
+            variant: "destructive",
+          });
+          logout();
+          window.location.href = '/';
+          return;
+        }
+        throw new Error(`Failed to fetch workflows: ${response.status}`);
       }
       return response.json();
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: false, // Não tentar novamente se token expirou
   });
 
   // Handle search with debouncing
