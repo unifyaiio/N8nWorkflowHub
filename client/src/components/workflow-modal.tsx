@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, Copy, Plus, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -22,13 +22,45 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
   const { plan, usageCount, canViewWorkflow, incrementUsage } = usePlan();
   const parsedData = parseWorkflowData(rawWorkflow);
   const hasIncrementedRef = useRef(false);
+  const [fullWorkflowData, setFullWorkflowData] = useState<any>(null);
+  const [isLoadingWorkflow, setIsLoadingWorkflow] = useState(false);
 
-  // Reset ref when modal closes
+  // Reset ref when modal closes and load full workflow when modal opens
   useEffect(() => {
     if (!isOpen) {
       hasIncrementedRef.current = false;
+      setFullWorkflowData(null);
+    } else if (isOpen && !fullWorkflowData) {
+      // Load full workflow data when modal opens
+      loadFullWorkflow();
     }
   }, [isOpen]);
+
+  const loadFullWorkflow = async () => {
+    setIsLoadingWorkflow(true);
+    try {
+      const token = localStorage.getItem('auth_token');
+      const response = await fetch('/api/track-copy', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ workflowId: rawWorkflow.id }),
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+          setFullWorkflowData(result.data[0].payload);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load full workflow:', error);
+    } finally {
+      setIsLoadingWorkflow(false);
+    }
+  };
 
   if (!isOpen || !parsedData) {
     return null;
@@ -227,7 +259,16 @@ export default function WorkflowModal({ rawWorkflow, isOpen, onClose, onCopy }: 
 
         <div className="flex-grow overflow-hidden p-6 flex flex-col">
           <div className="h-[60%] mb-2 relative">
-            <N8nWorkflowViewer parsedWorkflow={parsedData} />
+            {isLoadingWorkflow ? (
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-2"></div>
+                  <p className="text-gray-400">Loading workflow preview...</p>
+                </div>
+              </div>
+            ) : (
+              <N8nWorkflowViewer parsedWorkflow={parsedData} fullWorkflowData={fullWorkflowData} />
+            )}
             {hasReachedLimit && (
               <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center rounded-lg">
                 <div className="text-center p-8 bg-gray-800 rounded-lg border border-gray-600">

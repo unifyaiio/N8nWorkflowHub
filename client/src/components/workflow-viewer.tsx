@@ -7,27 +7,32 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface N8nWorkflowViewerProps {
   parsedWorkflow: ParsedWorkflow | null;
+  fullWorkflowData?: any;
 }
 
 // Este é o nosso componente React que vai "embrulhar" o web component <n8n-demo>
-const N8nWorkflowViewer: React.FC<N8nWorkflowViewerProps> = ({ parsedWorkflow }) => {
+const N8nWorkflowViewer: React.FC<N8nWorkflowViewerProps> = ({ parsedWorkflow, fullWorkflowData }) => {
   const ref = useRef<any>(null); // Usamos 'any' para o ref do web component
 
   // Este useEffect garante que o atributo 'workflow' seja atualizado
   // sempre que um novo workflow for selecionado no modal.
   useEffect(() => {
-    if (ref.current && parsedWorkflow) {
-      // Web components recebem dados complexos como atributos stringificados.
-      // Use the workflowJsonString which contains the parsed JSON
-      try {
-        const workflowJson = JSON.parse(parsedWorkflow.workflowJsonString);
-        ref.current.workflow = JSON.stringify(workflowJson);
-      } catch (error) {
-        console.error("Error parsing workflow JSON for viewer:", error);
-        ref.current.workflow = parsedWorkflow.workflowJsonString;
+    if (ref.current) {
+      // Prefer full workflow data from webhook if available
+      if (fullWorkflowData) {
+        ref.current.workflow = JSON.stringify(fullWorkflowData);
+      } else if (parsedWorkflow) {
+        // Fallback to parsed workflow
+        try {
+          const workflowJson = JSON.parse(parsedWorkflow.workflowJsonString);
+          ref.current.workflow = JSON.stringify(workflowJson);
+        } catch (error) {
+          console.error("Error parsing workflow JSON for viewer:", error);
+          ref.current.workflow = parsedWorkflow.workflowJsonString;
+        }
       }
     }
-  }, [parsedWorkflow]);
+  }, [parsedWorkflow, fullWorkflowData]);
 
   if (!parsedWorkflow) {
     return <div className="text-white">Loading workflow...</div>;
@@ -70,7 +75,10 @@ const N8nWorkflowViewer: React.FC<N8nWorkflowViewerProps> = ({ parsedWorkflow })
         </div>
         <ScrollArea className="h-80 p-4">
           <pre className="text-sm text-gray-800 whitespace-pre-wrap">
-            {JSON.stringify(JSON.parse(parsedWorkflow.workflowJsonString), null, 2)}
+            {fullWorkflowData ? 
+              JSON.stringify(fullWorkflowData, null, 2) : 
+              JSON.stringify(JSON.parse(parsedWorkflow.workflowJsonString), null, 2)
+            }
           </pre>
         </ScrollArea>
       </div>
