@@ -46,6 +46,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clearTimeout(timeoutId);
         
         if (!response.ok) {
+          const errorText = await response.text();
+          console.error('API error:', response.status, response.statusText, errorText);
+          
+          // Check for JWT expiration
+          if (errorText.includes('jwt expired') || errorText.includes('invalid signature')) {
+            return res.status(401).json({ 
+              message: 'JWT expired',
+              redirect: '/login'
+            });
+          }
+          
           throw new Error(`Failed to fetch workflows: ${response.status} ${response.statusText}`);
         }
         
@@ -124,6 +135,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Verify API error:', response.status, response.statusText, errorText);
+        
+        // Check for JWT expiration
+        if (errorText.includes('jwt expired') || errorText.includes('invalid signature')) {
+          return res.status(401).json({ 
+            message: 'JWT expired',
+            redirect: '/login'
+          });
+        }
+        
         return res.status(response.status).json({ 
           message: `Failed to verify API settings: ${response.status} ${response.statusText}` 
         });
@@ -174,6 +196,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Create workflow webhook error:', errorText);
+        
+        // Check for JWT expiration
+        if (errorText.includes('jwt expired') || errorText.includes('invalid signature')) {
+          return res.status(401).json({ 
+            message: 'JWT expired',
+            redirect: '/login'
+          });
+        }
+        
         return res.status(response.status).json({ 
           message: `Failed to create workflow: ${response.status} ${response.statusText}` 
         });
@@ -214,6 +245,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Set API credentials error:', response.status, response.statusText, errorText);
+        
+        // Check for JWT expiration
+        if (errorText.includes('jwt expired') || errorText.includes('invalid signature')) {
+          return res.status(401).json({ 
+            message: 'JWT expired',
+            redirect: '/login'
+          });
+        }
+        
         return res.status(response.status).json({ 
           message: `Failed to set API credentials: ${response.status} ${response.statusText}` 
         });
@@ -266,6 +308,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Webhook error response:', errorText);
+        
+        // Check for JWT expiration
+        if (errorText.includes('jwt expired') || errorText.includes('invalid signature')) {
+          return res.status(401).json({ 
+            message: 'JWT expired',
+            redirect: '/login'
+          });
+        }
         
         // Don't throw an error for tracking failures - just log them
         console.log('Copy tracking failed, but continuing with normal flow');

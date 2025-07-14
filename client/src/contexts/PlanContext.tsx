@@ -78,6 +78,16 @@ export const PlanProvider = ({ children }: PlanProviderProps) => {
         return;
       } else {
         console.error('Failed to fetch plan:', response.status);
+        
+        // Check for JWT expiration on 403 errors
+        if (response.status === 403) {
+          const errorText = await response.text();
+          if (errorText.includes('jwt expired') || errorText.includes('invalid signature')) {
+            localStorage.removeItem('auth_token');
+            window.location.href = '/login';
+            return;
+          }
+        }
       }
     } catch (error) {
       console.error('Error fetching plan:', error);

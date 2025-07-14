@@ -4,8 +4,9 @@ async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
     
-    // Handle JWT expiration
-    if (res.status === 401 && (text.includes('expired') || text.includes('jwt'))) {
+    // Handle JWT expiration from server or direct webhook responses
+    if ((res.status === 401 || res.status === 403) && 
+        (text.includes('jwt expired') || text.includes('invalid signature') || text.includes('JWT expired'))) {
       localStorage.removeItem('auth_token');
       window.location.href = '/login';
       return;
