@@ -161,6 +161,9 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ System now copies complete n8n workflow with all nodes, connections, and metadata
 ✓ Updated toast messages to indicate "Full Workflow Copied!" when using webhook data
 ✓ Implemented fallback to original behavior if webhook fails or returns no data
+✓ Enhanced login/register page to auto-detect registration flow from URL parameters
+✓ Added support for /register?rmail=email@example.com to auto-switch to register tab
+✓ System now pre-fills email field when rmail parameter is present in URL
 
 ## User Preferences
 
