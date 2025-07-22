@@ -86,14 +86,16 @@ export default function Login({ onLogin }: LoginProps) {
           
           toast({
             title: loginData.message || "Login successful!",
-            description: "Redirecting to main page...",
+            description: "Redirecting to workflows page...",
           });
           
           // Salvar o token no localStorage
           localStorage.setItem('auth_token', loginData.token);
           
-          // Chamar a função de login passada como prop
-          onLogin(loginData.token);
+          // Redirecionar diretamente para workflows.quickflow.online
+          setTimeout(() => {
+            window.location.href = "https://workflows.quickflow.online/";
+          }, 1000);
         } else {
           toast({
             title: "Login error",
@@ -150,14 +152,16 @@ export default function Login({ onLogin }: LoginProps) {
           
           toast({
             title: registerData.message || "Registration successful!",
-            description: "Redirecting to main page...",
+            description: "Redirecting to workflows page...",
           });
           
           // Salvar o token no localStorage
           localStorage.setItem('auth_token', registerData.token);
           
-          // Chamar a função de login passada como prop
-          onLogin(registerData.token);
+          // Redirecionar diretamente para workflows.quickflow.online
+          setTimeout(() => {
+            window.location.href = "https://workflows.quickflow.online/";
+          }, 1000);
         } else {
           console.log('Invalid response structure:', result);
           toast({

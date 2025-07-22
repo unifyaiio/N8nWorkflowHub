@@ -167,6 +167,9 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Fixed registration redirect issue by updating response structure handling
 ✓ Updated both login and registration to properly handle new API response format with success field
 ✓ Ensured successful registration now properly redirects users to main workflow page
+✓ Fixed redirect issue - both login and registration now redirect to https://workflows.quickflow.online/
+✓ Updated redirect logic to use window.location.href for external domain navigation
+✓ Added 1-second delay before redirect to allow toast message to be seen by users
 
 ## User Preferences
 
