@@ -21,17 +21,17 @@ export default function Login({ onLogin }: LoginProps) {
   const [activeTab, setActiveTab] = useState("login");
   const { toast } = useToast();
 
-  // Função para extrair email da URL (suporta tanto 'email' quanto 'rmail')
+  // Função para extrair email da URL (suporta tanto 'email' quanto 'email')
   const getEmailFromUrl = () => {
     const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('rmail') || urlParams.get('email') || '';
+    return urlParams.get('email') || urlParams.get('email') || '';
   };
 
   // Verificar se deve iniciar na aba de registro
   const shouldStartOnRegister = () => {
     const path = window.location.pathname;
     const urlParams = new URLSearchParams(window.location.search);
-    return path.includes('/register') || urlParams.has('rmail');
+    return path.includes('/register') || urlParams.has('email');
   };
 
   const loginForm = useForm<LoginData>({
@@ -59,7 +59,7 @@ export default function Login({ onLogin }: LoginProps) {
       registerForm.setValue('email', emailFromUrl);
     }
     
-    // Se URL contém /register ou parâmetro rmail, mudar para aba de registro
+    // Se URL contém /register ou parâmetro email, mudar para aba de registro
     if (shouldStartOnRegister()) {
       setActiveTab("register");
     }
