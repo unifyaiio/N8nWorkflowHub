@@ -80,8 +80,8 @@ export default function Login({ onLogin }: LoginProps) {
       if (response.ok) {
         const result = await response.json();
         
-        // A resposta é um array com um objeto contendo message e token
-        if (Array.isArray(result) && result.length > 0 && result[0].token) {
+        // A resposta é um array com um objeto contendo success, message, token e userData
+        if (Array.isArray(result) && result.length > 0 && result[0].success && result[0].token) {
           const loginData = result[0];
           
           toast({
@@ -144,8 +144,8 @@ export default function Login({ onLogin }: LoginProps) {
         const result = await response.json();
         console.log('Registration response data:', result);
         
-        // A resposta é um array com um objeto contendo message e token
-        if (Array.isArray(result) && result.length > 0 && result[0].token) {
+        // A resposta é um array com um objeto contendo success, message, token e userData
+        if (Array.isArray(result) && result.length > 0 && result[0].success && result[0].token) {
           const registerData = result[0];
           
           toast({

@@ -164,6 +164,9 @@ This is a full-stack web application that provides a gallery interface for brows
 ✓ Enhanced login/register page to auto-detect registration flow from URL parameters
 ✓ Added support for /register?rmail=email@example.com to auto-switch to register tab
 ✓ System now pre-fills email field when rmail parameter is present in URL
+✓ Fixed registration redirect issue by updating response structure handling
+✓ Updated both login and registration to properly handle new API response format with success field
+✓ Ensured successful registration now properly redirects users to main workflow page
 
 ## User Preferences
 
